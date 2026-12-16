@@ -87,10 +87,10 @@ main{padding:24px 0 40px}
    <div id="chars"></div>
   </section>
   <section class="res">
-   <div class="sec-h"><h2>Lo que falta</h2><div class="btns"><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="usePol" style="width:20px;min-height:20px"> Cubrir ecos con pollos</label><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="onlyMiss" style="width:20px;min-height:20px"> Solo faltantes</label></div></div>
+   <div class="sec-h"><h2>Lo que falta</h2><div class="btns"><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="usePol" style="width:20px;min-height:20px"> Cubrir ecos con pollos</label><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="useConv" style="width:20px;min-height:20px"> Contar conversiones 10→1</label><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="onlyMiss" style="width:20px;min-height:20px"> Solo faltantes</label></div></div>
    <div class="card scroll"><table class="num" id="resT"></table></div>
    <p class="tiny" id="xpNote"></p>
-   <p class="tiny">«Tras convertir» usa tus sobrantes del nivel inferior en el comerciante (10 → 1), sin tocar lo que ya necesitas de ese nivel.</p>
+   <p class="tiny" id="convNote">«Tras convertir» usa tus sobrantes del nivel inferior en el comerciante (10 → 1), sin tocar lo que ya necesitas de ese nivel.</p>
   </section>
  </div>
 </main>
@@ -212,6 +212,7 @@ S.inv=S.inv||{};
 const fix=()=>{S.inv=S.inv||{};delete S.inv.xp;S.mc=S.mc||{};['cr','ep','le'].forEach(g=>{if(!Array.isArray(S.mc[g])||!S.mc[g].some(m=>+m[0]||+m[1]))S.mc[g]=MC0[g].map(m=>[...m])});S.chars.forEach(c=>{c.last=c.last||'all';c.inc=Object.assign({main:true,run:true,cre:true,spk:true},c.inc||{})})};
 fix();
 if(S.pollos==null)S.pollos=true;
+if(S.conv==null)S.conv=false;
 
 /* ---------- cálculo ---------- */
 function need(c){
@@ -318,7 +319,7 @@ function src(k){
  if(p[0]==='ast')return['Omnissi Astral · Normal fase '+(t?20:3),RATE[t]];
  if(p[0]==='ele')return[`Omnissi de ${p[1]} · Normal fase ${t?20:3}`,RATE[t]];
  if(p[0]==='cre')return[`${CBOSS[p[1]]} · fase ${t?20:3}`,RATE[t]];
- if(p[0]==='run'){const c=RCH[p[1]];if(t===1)return[`Farmea Ancient en campaña cap. ${c[0]} Normal (fases ${c[1]}) y cambia 10→1 en el comerciante: sale más barato que Insane`,0.032];return t?[`Campaña cap. ${c[0]} Insane, fases ${c[1]}`,0.011]:[`Campaña cap. ${c[0]} Normal, fases ${c[1]}`,0.32]}
+ if(p[0]==='run'){const c=RCH[p[1]];if(t===1&&S.conv)return[`Farmea Ancient en campaña cap. ${c[0]} Normal (fases ${c[1]}) y cambia 10→1 en el comerciante: sale más barato que Insane`,0.032];return t?[`Campaña cap. ${c[0]} Insane, fases ${c[1]}`,t===1?0.02:0.011]:[`Campaña cap. ${c[0]} Normal, fases ${c[1]}`,0.32]}
  if(k==='spark')return['Pentiax · Normal fase 20 (≈240 por partida)',12];
  if(k==='xp')return['Pociones de XP: campaña y recompensas de eventos',0];
  if(k==='eco_1')return['Campaña cap. 2 Normal, fases 1–10',0.01];
@@ -354,19 +355,20 @@ function renderRes(){
  if(S.pollos)for(let s=1;s<=5;s++){const m=Math.max(0,(tot['eco_'+s]||0)-haveOf('eco_'+s));if(m){pol['eco_'+s]=m;px.com1+=m*FOOD[s][0];px.xp+=m*FOOD[s][1];px.gold+=m*FOOD[s][2]}}
  for(const k in px)if(px[k])tot[k]=(tot[k]||0)+px[k];
  const aft=withConv(tot);
- let rows='',miss=0,missC=0,g='';const mo={};
- const rowGroup=m=>{if(m.g===g)return'';g=m.g;return`<tr><th colspan="5" style="text-align:left;color:var(--ink);padding-top:12px">${g}</th></tr>`};
+ let rows='',miss=0,missC=0,g='';const mo={},cv=!!S.conv,nc=cv?5:4;
+ const rowGroup=m=>{if(m.g===g)return'';g=m.g;return`<tr><th colspan="${nc}" style="text-align:left;color:var(--ink);padding-top:12px">${g}</th></tr>`};
  MATS.forEach(m=>{
   const nd=tot[m.k]||0;if(!nd)return;
   const have=haveOf(m.k);let f=Math.max(0,nd-have),fc=m.f!=null?aft[m.k]:f;
-  if(pol[m.k]){if(!only){rows+=rowGroup(m);rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="okc">${fmt(f)} con pollos</td><td>—</td></tr>`}return}
+  if(pol[m.k]){if(!only){rows+=rowGroup(m);rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="okc">${fmt(f)} con pollos</td>${cv?'<td>—</td>':''}</tr>`}return}
+  if(!cv)fc=f;
   if(f>0)miss++;if(fc>0)missC++;if(fc>0)mo[m.k]=fc;
   if(only&&!f)return;
   rows+=rowGroup(m);
-  rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="${f?'miss':'okc'}">${f?fmt(f):'✓'}</td><td class="${fc?'miss':'okc'}">${m.f!=null?(fc?fmt(fc):'✓'):'—'}</td></tr>`;
+  rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="${f?'miss':'okc'}">${f?fmt(f):'✓'}</td>${cv?`<td class="${fc?'miss':'okc'}">${m.f!=null?(fc?fmt(fc):'✓'):'—'}</td>`:''}</tr>`;
  });
- $('resT').innerHTML=rows?`<thead><tr><th>Material</th><th>Necesitas</th><th>Tienes</th><th>Faltan</th><th>Tras convertir</th></tr></thead><tbody>${rows}</tbody>`:'<tr><td>No hay nada que calcular: añade invocadores o marca «Sumar».</td></tr>';
- renderFarm(mo);
+ $('resT').innerHTML=rows?`<thead><tr><th>Material</th><th>Necesitas</th><th>Tienes</th><th>Faltan</th>${cv?'<th>Tras convertir</th>':''}</tr></thead><tbody>${rows}</tbody>`:'<tr><td>No hay nada que calcular: añade invocadores o marca «Sumar».</td></tr>';
+ renderFarm(mo);$('convNote').hidden=!cv;
  const xm=Math.max(0,(tot.xp||0)-xpHave());
  $('xpNote').textContent=(xm?`XP que falta: ${fmt(xm)} ≈ ${fmt(Math.ceil(xm/150000))} pociones grandes (o ${fmt(Math.ceil(xm/20000))} normales).`:'')+(px.com1?` Preparar los pollos cuesta ${fmt(px.com1)} comunes, ${fmt(px.xp)} de XP y ${fmt(px.gold)} de oro, ya sumados arriba.`:'');
  const act=S.chars.filter(c=>c.on).length;
@@ -375,7 +377,7 @@ function renderRes(){
   ['',act,'invocadores sumados'],
   [gm?'bad':'ok',fmt(tot.gold||0),'oro necesario'+(gm?` · faltan ${fmt(gm)}`:'')],
   [miss?'bad':'ok',miss,'materiales con faltante'],
-  [missC?'bad':'ok',missC,'faltantes tras convertir']
+  ...(cv?[[missC?'bad':'ok',missC,'faltantes tras convertir']]:[])
  ].map(([c,b,s])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join('');
 }
 
@@ -399,7 +401,7 @@ let tm;
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  }
-let all=function(){$('usePol').checked=!!S.pollos;renderPlans();renderChars();renderRes();renderInv()}
+let all=function(){$('usePol').checked=!!S.pollos;$('useConv').checked=!!S.conv;renderPlans();renderChars();renderRes();renderInv()}
 function touched(){if(S.sample){S.sample=false;$('sampleNote').hidden=true}save()}
 
 /* ---------- eventos ---------- */
@@ -425,14 +427,15 @@ charsEl.addEventListener('click',e=>{
 $('add').onclick=()=>{S.chars.unshift(newChar());touched();renderPlans();renderChars();renderRes();charsEl.querySelector('.nm').select()};
 $('onlyMiss').onchange=renderRes;
 $('usePol').onchange=e=>{S.pollos=e.target.checked;renderRes();touched()};
+$('useConv').onchange=e=>{S.conv=e.target.checked;renderRes();touched()};
 $('invg').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.inv[k]=Math.max(0,+e.target.value||0);const xt=$('xpTot');if(xt)xt.textContent=fmt(xpHave());renderRes();touched()});
 
 const msg=(t,bad)=>{const m=$('msg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)'};
-const exportJSON=()=>JSON.stringify({app:'invokers-planner',version:1,exported:new Date().toLocaleString('es-ES'),pollos:S.pollos,inv:S.inv,mc:S.mc,chars:S.chars},null,1);
+const exportJSON=()=>JSON.stringify({app:'invokers-planner',version:1,exported:new Date().toLocaleString('es-ES'),pollos:S.pollos,conv:S.conv,inv:S.inv,mc:S.mc,chars:S.chars},null,1);
 $('cp').onclick=async()=>{const j=exportJSON();$('ta').value=j;try{await navigator.clipboard.writeText(j);msg('Datos copiados al portapapeles (y puestos en el cuadro).')}catch(e){msg('No se pudo copiar solo: selecciona el texto del cuadro y cópialo.',true)}};
 function importText(txt){
  try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.chars)||typeof d.inv!=='object')throw 0;
-  S={plan:'Todos',pollos:d.pollos!==false,inv:{},mc:null,chars:d.chars.map(c=>newChar({...c,id:uid(),inc:{main:true,run:true,cre:true,spk:true,...(c.inc||{})}}))};
+  S={plan:'Todos',pollos:d.pollos!==false,conv:!!d.conv,inv:{},mc:null,chars:d.chars.map(c=>newChar({...c,id:uid(),inc:{main:true,run:true,cre:true,spk:true,...(c.inc||{})}}))};
   for(const[k,v]of Object.entries(d.inv||{}))if(MI[k]||POT.some(p=>p[0]===k))S.inv[k]=Math.max(0,+v||0);
   if(d.mc&&typeof d.mc==='object'){S.mc={};['cr','ep','le'].forEach(g=>{if(Array.isArray(d.mc[g]))S.mc[g]=[0,1,2,3,4,5].map(i=>[+(d.mc[g][i]||[])[0]||0,+(d.mc[g][i]||[])[1]||0])})}
   fix();
