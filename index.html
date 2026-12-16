@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificador de recursos Invokers</title>
-<meta name="claude:search" content="Panel para planificar subidas en Invokers: Titan Legacy. Añades invocadores, marcas con estrellas doradas y moradas la ascensión y el despertar que tienen y los que quieres, apuntas tu inventario y ves con barras lo que falta y qué farmear cada día según el calendario de Omnissi. Estilo oscuro de fantasía con constelaciones e iconos de elemento y clase; exporta e importa en JSON.">
+<meta name="claude:search" content="Panel para planificar subidas en Invokers: Titan Legacy. Arriba, un tablero con las estrellas de cada invocador del plan. Añades invocadores, marcas con estrellas doradas y moradas la ascensión y el despertar que tienen y los que quieres, apuntas tu inventario y ves con barras lo que falta y qué farmear cada día según el calendario de Omnissi. Estilo oscuro de fantasía con constelaciones e iconos de elemento y clase; exporta e importa en JSON.">
 <meta name="theme-color" content="#140e1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f6b92f' d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-6.1 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#140e1f;--p1:#1e1630;--p2:#2a2040;--deep:#110b1a;--line:#3a2e55;--ink:#f2edfb;--mute:#a99fc4;--soft:#d4cae9;--gold:#f6b92f;--awk:#b08cff;--bad:#ff6b8b;--ok:#5fd38d;--fuego:#ff6a3d;--agua:#3fa7ff;--tierra:#d39a52;--viento:#58dcae;--luz:#ffe27a;--tinieblas:#c46bff;--r-com:#a3a9b5;--r-unc:#4cc46a;--r-rar:#3f8cff;--r-epi:#a35cff;--r-leg:#ffae2b}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}@media(min-width:900px){html{scroll-padding-top:64px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0;font-weight:700}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;line-height:1.05;margin:0;font-weight:400}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
 input,select,textarea{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;width:100%}
@@ -76,29 +76,36 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:right
 <style>
 .hero{position:relative;background:#1b1230;border-bottom:1px solid var(--line);overflow:hidden}
 .sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 32px;align-items:center;padding-block:38px 32px}
-.hero h1{font-size:clamp(34px,6vw,54px);font-weight:900}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 40px;align-items:center;padding-block:40px 36px}
+.hero h1{font-size:clamp(38px,6.4vw,64px);font-weight:400;letter-spacing:-.01em}
 .hero p{color:var(--soft);margin:12px 0 0;max-width:56ch;font-size:17px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-top:22px;max-width:780px}
-.kpi{display:flex;align-items:center;gap:12px;background:rgba(17,11,26,.8);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
-.kpi b{display:block;font-size:22px;font-weight:800;line-height:1.15}.kpi span{font-size:13px;color:var(--mute)}
-.ring{position:relative;width:216px;height:216px}
-.rg{width:100%;height:100%;display:block}
-.rg-b{fill:rgba(17,11,26,.85);stroke:#33284d;stroke-width:12}
-.rg-f{fill:none;stroke:var(--gold);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .6s}
-.rg-t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 52px}
-.rg-t b{font-size:38px;font-weight:800;line-height:1}.rg-t span{font-size:12px;color:var(--mute);line-height:1.25;margin-top:6px}
-@media(max-width:700px){.hero-in{grid-template-columns:minmax(0,1fr);padding-block:28px 26px}.ring{width:176px;height:176px;justify-self:center}.rg-t{padding:0 42px}.rg-t b{font-size:30px}}
+.hero-t p{font-size:18px}
+.hero-t p b{color:var(--gold);font-weight:800}
+.board{background:rgba(17,11,26,.82);border:1px solid var(--line);border-radius:22px;padding:16px 22px 12px;min-width:0}
+.bh,.brw{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 18px;align-items:center}
+.bh{font-size:12px;color:var(--mute);font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.bh span:nth-child(2){color:var(--gold)}.bh span:nth-child(3){color:var(--awk)}
+.brw{padding:10px 0;border-bottom:1px solid #2a2140}.brw:last-of-type{border-bottom:0}
+.bn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;min-width:0}
+.bn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bn small{color:var(--mute);font-weight:600;font-size:12px;flex:none}
+.bst{display:flex;gap:2px}.bst .i{width:21px;height:21px}
+.bst .off{color:#3a2e55}.ba .on{color:#9a7a2c}.ba .tgt{color:var(--gold);filter:drop-shadow(0 0 4px rgba(246,185,47,.8))}
+.bw .on{color:#6b55a3}.bw .tgt{color:var(--awk);filter:drop-shadow(0 0 4px rgba(176,140,255,.85))}
+.bmore{font-size:13px;color:var(--mute);padding:6px 0 2px}
+.bempty{display:grid;gap:10px;justify-items:start;color:var(--soft);padding:8px 0}
+@media(max-width:900px){.hero-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.bh,.brw{grid-template-columns:auto auto;justify-content:space-between}.bh span:first-child,.bn{grid-column:1/-1}.bst .i{width:19px;height:19px}}
+
 </style>
 <header class="hero">
  <svg class="sky" viewBox="0 0 1200 340" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><ellipse cx="1000" cy="160" rx="280" ry="96" fill="none" stroke="#b08cff" stroke-opacity=".12" transform="rotate(-12 1000 160)"/><ellipse cx="1000" cy="160" rx="370" ry="134" fill="none" stroke="#f6b92f" stroke-opacity=".07" transform="rotate(-12 1000 160)"/><circle cx="543" cy="190" r="1.2" fill="#fff" opacity="0.40"/><circle cx="1026" cy="65" r="1.5" fill="#fff" opacity="0.41"/><circle cx="737" cy="63" r="1.2" fill="#fff" opacity="0.32"/><circle cx="109" cy="275" r="1.9" fill="#fff" opacity="0.50"/><circle cx="715" cy="135" r="1.2" fill="#fff" opacity="0.51"/><circle cx="739" cy="54" r="0.6" fill="#fff" opacity="0.61"/><circle cx="76" cy="12" r="0.8" fill="#fff" opacity="0.48"/><circle cx="934" cy="111" r="1.5" fill="#fff" opacity="0.61"/><circle cx="623" cy="218" r="1.2" fill="#fff" opacity="0.15"/><circle cx="102" cy="223" r="1.2" fill="#fff" opacity="0.70"/><circle cx="1195" cy="286" r="1.9" fill="#fff" opacity="0.29"/><circle cx="910" cy="174" r="0.6" fill="#fff" opacity="0.19"/><circle cx="920" cy="136" r="1" fill="#fff" opacity="0.36"/><circle cx="1150" cy="288" r="0.6" fill="#fff" opacity="0.27"/><circle cx="1112" cy="18" r="1.2" fill="#fff" opacity="0.69"/><circle cx="477" cy="25" r="1.9" fill="#fff" opacity="0.26"/><circle cx="810" cy="115" r="1" fill="#fff" opacity="0.33"/><circle cx="1157" cy="258" r="0.6" fill="#fff" opacity="0.22"/><circle cx="848" cy="4" r="1.2" fill="#fff" opacity="0.59"/><circle cx="213" cy="190" r="1.2" fill="#fff" opacity="0.43"/><circle cx="1182" cy="262" r="1.2" fill="#fff" opacity="0.50"/><circle cx="140" cy="143" r="0.8" fill="#fff" opacity="0.15"/><circle cx="1037" cy="331" r="1.5" fill="#fff" opacity="0.32"/><circle cx="1062" cy="72" r="1.2" fill="#fff" opacity="0.70"/><circle cx="722" cy="196" r="0.6" fill="#fff" opacity="0.69"/><circle cx="256" cy="88" r="1.5" fill="#fff" opacity="0.33"/><circle cx="356" cy="25" r="0.6" fill="#fff" opacity="0.26"/><circle cx="764" cy="5" r="1" fill="#fff" opacity="0.35"/><circle cx="544" cy="326" r="1.2" fill="#fff" opacity="0.61"/><circle cx="163" cy="131" r="1.9" fill="#fff" opacity="0.23"/><circle cx="1090" cy="278" r="0.8" fill="#fff" opacity="0.55"/><circle cx="190" cy="214" r="1.5" fill="#fff" opacity="0.26"/><circle cx="1140" cy="300" r="1.5" fill="#fff" opacity="0.19"/><circle cx="57" cy="37" r="1.5" fill="#fff" opacity="0.68"/><circle cx="286" cy="240" r="1" fill="#fff" opacity="0.38"/><circle cx="1086" cy="167" r="1.5" fill="#fff" opacity="0.25"/><circle cx="864" cy="23" r="0.8" fill="#fff" opacity="0.41"/><circle cx="784" cy="209" r="0.6" fill="#fff" opacity="0.30"/><circle cx="1101" cy="69" r="0.6" fill="#fff" opacity="0.19"/><circle cx="494" cy="85" r="0.6" fill="#fff" opacity="0.25"/><circle cx="443" cy="195" r="0.8" fill="#fff" opacity="0.20"/><circle cx="166" cy="153" r="1" fill="#fff" opacity="0.51"/><circle cx="829" cy="199" r="0.8" fill="#fff" opacity="0.47"/><circle cx="1108" cy="161" r="1" fill="#fff" opacity="0.54"/><circle cx="1155" cy="7" r="1.9" fill="#fff" opacity="0.19"/><circle cx="81" cy="106" r="0.8" fill="#fff" opacity="0.70"/><circle cx="90" cy="186" r="1.9" fill="#fff" opacity="0.17"/><circle cx="1123" cy="251" r="0.8" fill="#fff" opacity="0.59"/><circle cx="1098" cy="120" r="1.9" fill="#fff" opacity="0.41"/><circle cx="93" cy="291" r="0.6" fill="#fff" opacity="0.62"/><circle cx="687" cy="212" r="1.2" fill="#fff" opacity="0.36"/><circle cx="15" cy="25" r="0.6" fill="#fff" opacity="0.50"/><circle cx="1192" cy="299" r="1.9" fill="#fff" opacity="0.33"/><circle cx="1121" cy="236" r="1.2" fill="#fff" opacity="0.39"/><circle cx="1006" cy="28" r="1.5" fill="#fff" opacity="0.17"/><circle cx="722" cy="164" r="0.8" fill="#fff" opacity="0.68"/><circle cx="135" cy="265" r="1.9" fill="#fff" opacity="0.66"/><circle cx="307" cy="4" r="1" fill="#fff" opacity="0.23"/><circle cx="734" cy="176" r="1" fill="#fff" opacity="0.51"/><circle cx="530" cy="303" r="1" fill="#fff" opacity="0.37"/><circle cx="301" cy="216" r="0.8" fill="#fff" opacity="0.63"/><circle cx="461" cy="198" r="1" fill="#fff" opacity="0.27"/><circle cx="161" cy="119" r="0.6" fill="#fff" opacity="0.54"/><circle cx="1140" cy="94" r="0.8" fill="#fff" opacity="0.21"/><circle cx="566" cy="315" r="1.2" fill="#fff" opacity="0.36"/><circle cx="624" cy="229" r="1.9" fill="#fff" opacity="0.61"/><circle cx="1178" cy="154" r="0.6" fill="#fff" opacity="0.61"/><circle cx="334" cy="207" r="1.9" fill="#fff" opacity="0.54"/><circle cx="685" cy="105" r="1.5" fill="#fff" opacity="0.16"/><circle cx="163" cy="155" r="0.6" fill="#fff" opacity="0.57"/><circle cx="320" cy="265" r="0.6" fill="#fff" opacity="0.69"/><circle cx="138" cy="37" r="1.5" fill="#fff" opacity="0.51"/><circle cx="969" cy="326" r="1.9" fill="#fff" opacity="0.26"/><circle cx="989" cy="87" r="1.9" fill="#fff" opacity="0.16"/><circle cx="567" cy="243" r="0.8" fill="#fff" opacity="0.27"/><circle cx="934" cy="183" r="1.5" fill="#fff" opacity="0.43"/><circle cx="1196" cy="54" r="1.9" fill="#fff" opacity="0.65"/><circle cx="105" cy="317" r="1.9" fill="#fff" opacity="0.36"/><circle cx="541" cy="67" r="0.6" fill="#fff" opacity="0.36"/><circle cx="683" cy="299" r="1" fill="#fff" opacity="0.41"/><circle cx="782" cy="70" r="1.9" fill="#fff" opacity="0.63"/><circle cx="958" cy="314" r="0.6" fill="#fff" opacity="0.27"/><circle cx="1080" cy="333" r="1" fill="#fff" opacity="0.45"/><circle cx="949" cy="109" r="1.9" fill="#fff" opacity="0.62"/><circle cx="418" cy="28" r="1.2" fill="#fff" opacity="0.34"/><circle cx="506" cy="94" r="0.6" fill="#fff" opacity="0.27"/><circle cx="1041" cy="146" r="0.6" fill="#fff" opacity="0.25"/><circle cx="402" cy="268" r="0.8" fill="#fff" opacity="0.41"/><circle cx="1200" cy="306" r="1.5" fill="#fff" opacity="0.61"/><circle cx="827" cy="322" r="1.2" fill="#fff" opacity="0.47"/></svg>
  <div class="wrap hero-in">
-  <div>
+  <div class="hero-t">
    <h1>Planificador de recursos</h1>
-   <p>Invokers: Titan Legacy. Marca a quién quieres subir y hasta qué estrella, apunta lo que tienes y mira lo que falta y qué farmear hoy.</p>
-   <div class="kpis" id="kpis"></div>
+   <p id="sum">Invokers: Titan Legacy. Marca a quién quieres subir y hasta qué estrella, apunta lo que tienes y mira lo que falta y qué farmear hoy.</p>
   </div>
-  <div class="ring"><svg viewBox="0 0 200 200" class="rg" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="#d8c8ff" stroke-opacity=".18" stroke-dasharray="2 6"/><path d="M22.1 55.0 L66.3 16.6 L130.8 15.4 L179.5 57.7 L168.9 157.9 L92.2 189.7 L22.1 145.0" fill="none" stroke="#d8c8ff" stroke-opacity=".3" stroke-dasharray="2 4"/><circle cx="22.1" cy="55.0" r="6.7" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(22.1 55.0) scale(0.48)"/><circle cx="66.3" cy="16.6" r="8.7" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(66.3 16.6) scale(0.62)"/><circle cx="130.8" cy="15.4" r="7.0" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(130.8 15.4) scale(0.5)"/><circle cx="179.5" cy="57.7" r="5.9" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(179.5 57.7) scale(0.42)"/><circle cx="168.9" cy="157.9" r="7.7" fill="#b08cff" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#b08cff" transform="translate(168.9 157.9) scale(0.55)"/><circle cx="92.2" cy="189.7" r="5.9" fill="#b08cff" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#b08cff" transform="translate(92.2 189.7) scale(0.42)"/><circle cx="22.1" cy="145.0" r="7.0" fill="#b08cff" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#b08cff" transform="translate(22.1 145.0) scale(0.5)"/><circle cx="100" cy="100" r="68" class="rg-b"/><circle cx="100" cy="100" r="68" class="rg-f" id="rgF" stroke-dasharray="0 999" transform="rotate(-90 100 100)" style="opacity:0"/></svg><div class="rg-t" id="ring"></div></div>
+  <div class="board" id="board" aria-label="Tu plan"></div>
  </div>
 </header>
 
@@ -132,7 +139,7 @@ main{padding:30px 0 8px}
 .av .cb{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--p2);border:2px solid var(--rc);display:grid;place-items:center}
 .av .cb .i{width:15px;height:15px}
 .nm{grid-area:n}.ch-a{grid-area:a;display:flex;gap:6px;align-items:center;justify-content:flex-end}
-.nm{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:21px;border:1px solid transparent;background:transparent;padding:2px 6px;margin-left:-6px;min-height:38px}
+.nm{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:21px;border:1px solid transparent;background:transparent;padding:2px 6px;margin-left:-6px;min-height:38px}
 .nm:hover{border-color:var(--line)}.nm:focus{background:var(--deep)}
 .pills{grid-area:p;display:flex;flex-wrap:wrap;gap:6px}
 .pill{display:inline-flex;align-items:center;gap:4px;background:var(--p2);border:1px solid var(--line);border-radius:999px;padding-left:10px;min-height:38px}
@@ -175,6 +182,10 @@ main{padding:30px 0 8px}
 .need{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .nc{display:inline-flex;align-items:center;gap:5px;background:var(--deep);border:1px solid #2c2343;border-radius:999px;padding:3px 10px 3px 6px;font-size:14px}
 .nc .i{width:17px;height:17px}.nc small{color:var(--mute);font-size:12px}
+.pick{display:flex;align-items:center;gap:10px;background:var(--p1);border:1px solid var(--gold);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:6px}
+.pick input{border:0;background:transparent;min-height:44px;font-size:17px}
+.pick input:focus{outline:none}.pick:focus-within{box-shadow:0 0 0 3px rgba(246,185,47,.45)}
+#pickMsg{margin:0 0 12px}
 .empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:30px 16px;border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
 .empty p{margin:0}
 </style>
@@ -182,6 +193,13 @@ main{padding:30px 0 8px}
  <div class="cols">
   <section id="invocadores" aria-labelledby="h-inv">
    <div class="sec-h"><h2 id="h-inv">Invocadores</h2><button class="pri" id="add" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Añadir invocador</button></div>
+   <div class="pick">
+    <svg class="i big" style="color:var(--gold)" aria-hidden="true"><use href="#i-star"/></svg>
+    <label for="pick" class="sr">Buscar un invocador del juego</label>
+    <input id="pick" list="dbl" autocomplete="off" placeholder="Busca un invocador del juego para añadirlo" disabled>
+    <datalist id="dbl"></datalist>
+   </div>
+   <p class="tiny" id="pickMsg" role="status">Cargando la lista de invocadores…</p>
    <p class="tiny" id="sampleNote" hidden>Los dos invocadores de abajo son un ejemplo: cámbialos o bórralos. Pulsa las estrellas para marcar lo que tiene y lo que quieres.</p>
    <div id="chars"></div>
   </section>
@@ -227,11 +245,11 @@ main{padding:30px 0 8px}
 .days .dots .i{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--deep)}
 .days small{font-size:11px;line-height:1;font-weight:700}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:16px}
-.tip-i{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--deep);border:1px solid var(--line)}
+.tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tip-i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--deep);border:1px solid var(--line)}
 .tip.gen .tip-i{opacity:.7}
 .tip .k{font-size:13px;color:var(--mute);font-weight:700}
-.tip .m{font-family:Cinzel,Georgia,serif;font-size:19px;font-weight:700;margin:3px 0 6px;line-height:1.2}
+.tip .m{font-family:Marcellus,Georgia,serif;font-size:20px;font-weight:400;margin:3px 0 6px;line-height:1.2}
 .tip p{margin:4px 0 0;font-size:14px;color:var(--soft)}
 .tip .w{color:var(--ink);font-weight:800}
 .tip .e{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--gold);font-weight:800}
@@ -248,8 +266,8 @@ main{padding:30px 0 8px}
 
 <style>
 #inventario{padding:36px 0 40px;background:#180f26;border-block:1px solid var(--line)}
-.ivg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
-.iv{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.ivg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 36px;align-items:start}
+.iv{border-top:2px solid var(--line);padding:14px 2px 6px}
 .iv h3{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:12px}
 .ivt{display:grid;grid-template-columns:minmax(118px,1fr) repeat(var(--n),minmax(50px,66px));gap:6px 8px;align-items:center}
 .ivt .hd{font-size:12px;color:var(--mute);text-align:center;font-weight:700;line-height:1.1}
@@ -314,7 +332,7 @@ footer a{color:var(--soft)}
   <details>
    <summary>Tablas de costes que usa el panel</summary>
    <div class="refg" id="ref"></div>
-   <p class="tiny">Fuente: Invokers Companion. El despertar suma todos los nodos de cada estrella. Estrellas 1–2: Raw / Ancient / Novice · 3–4: Refined / Enchanted / Expert · 5–6: Pure / Divine / Master. Un pollo de cada estrella se hace con comunes 1★: 2★ = 2 comunes, 8.000 XP y 250 de oro · 3★ = 6, 66.000 y 3.250 · 4★ = 24, 418.000 y 28.000 · 5★ = 120, 2.532.800 y 170.000.</p>
+   <p class="tiny">Fuente: Invokers Companion. El despertar suma todos los nodos de cada estrella. Estrellas 1–2: Raw, Ancient y Novice; 3–4: Refined, Enchanted y Expert; 5–6: Pure, Divine y Master. Un pollo de cada estrella se hace con comunes 1★: el de 2★ cuesta 2 comunes, 8.000 XP y 250 de oro; el de 3★, 6, 66.000 y 3.250; el de 4★, 24, 418.000 y 28.000; el de 5★, 120, 2.532.800 y 170.000.</p>
   </details>
  </div>
 </section>
@@ -458,13 +476,13 @@ const RCH={Beastbloods:[12,'1–10'],Cambion:[2,'1–10'],Eldrin:[1,'8'],Freebor
 const CBOSS={'Cuerpo a cuerpo':'Yskara','Ataque a distancia':'Koltmos','Apoyo':'Galvos','Tanque':'Hyxxis'};
 function src(k){
  const p=k.split('_'),t=+p[p.length-1];
- if(p[0]==='ast')return{w:'Omnissi Astral · fase '+(t?20:3),r:RATE[t]};
- if(p[0]==='ele')return{w:`Omnissi de ${p[1]} · fase ${t?20:3}`,r:RATE[t]};
- if(p[0]==='cre')return{w:`${CBOSS[p[1]]} · fase ${t?20:3}`,r:RATE[t]};
+ if(p[0]==='ast')return{w:'Omnissi Astral, fase '+(t?20:3),r:RATE[t]};
+ if(p[0]==='ele')return{w:`Omnissi de ${p[1]}, fase ${t?20:3}`,r:RATE[t]};
+ if(p[0]==='cre')return{w:`${CBOSS[p[1]]}, fase ${t?20:3}`,r:RATE[t]};
  if(p[0]==='run'){const c=RCH[p[1]];
-  if(t===1&&S.conv)return{w:`Campaña cap. ${c[0]} Normal · fases ${c[1]}`,r:0.032,n:'Farmea Ancient y cámbialas 10→1 en el comerciante: sale más barato que Insane.'};
-  return t?{w:`Campaña cap. ${c[0]} Insane · fases ${c[1]}`,r:t===1?0.02:0.011}:{w:`Campaña cap. ${c[0]} Normal · fases ${c[1]}`,r:0.32}}
- if(k==='spark')return{w:'Pentiax · Normal fase 20',r:12,n:'Unos 240 por partida.'};
+  if(t===1&&S.conv)return{w:`Campaña cap. ${c[0]} Normal, fases ${c[1]}`,r:0.032,n:'Farmea Ancient y cámbialas 10→1 en el comerciante: sale más barato que Insane.'};
+  return t?{w:`Campaña cap. ${c[0]} Insane, fases ${c[1]}`,r:t===1?0.02:0.011}:{w:`Campaña cap. ${c[0]} Normal, fases ${c[1]}`,r:0.32}}
+ if(k==='spark')return{w:'Pentiax, Normal fase 20',r:12,n:'Unos 240 por partida.'};
  if(k==='xp')return{w:'Campaña y recompensas de eventos',r:0};
  if(k==='eco_1')return{w:'Campaña cap. 2 Normal, fases 1–10',r:0.01};
  if(k==='eco_2')return{w:'Campaña cap. 1 Hard, fases 1–10',r:0.0035};
@@ -493,28 +511,51 @@ function renderFarm(miss){
  { // esencias: primero el elemento que solo abre hoy, si no Astral
   const am=of('ast'),em=of('ele'),open=OMNI[fDay],et=em.filter(x=>open.includes(elOf(x))),later=em.filter(x=>!open.includes(elOf(x)));
   const astLine=am.length?`Astral: faltan ${am.map(x=>`<span class="w">${fmt(x.v)}</span> ${tn(x)}`).join(', ')}. Es la que más se gasta.`:'Astral: la gastan todos los nodos, así que nunca sobra.';
-  const laterL=[...new Set(later.map(elOf))].map(e=>`${esc(e)}: ${whenEl(e)}`).join(' · ');
+  const laterL=[...new Set(later.map(elOf))].map(e=>`${esc(e)}: ${whenEl(e)}`).join('; ');
   if(et.length){const x=et[0],e=elOf(x);
-   card('Esencias',[eid(e),ELC[e]],`Omnissi de ${esc(e)} · fase ${stg(x.k)}`,[`${dayName} está abierto: faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,et.length>1?'También abierto: '+et.slice(1).map(y=>`${nm(y)} (${fmt(y.v)})`).join(', '):'',`Cuando termines, Omnissi Astral. ${astLine}`,laterL?'Otros días: '+laterL:'',en(x)])}
+   card('Esencias',[eid(e),ELC[e]],`Omnissi de ${esc(e)}, fase ${stg(x.k)}`,[`${dayName} está abierto: faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,et.length>1?'También abierto: '+et.slice(1).map(y=>`${nm(y)} (${fmt(y.v)})`).join(', '):'',`Cuando termines, Omnissi Astral. ${astLine}`,laterL?'Otros días: '+laterL:'',en(x)])}
   else{const x=am[0];
-   card('Esencias',['i-astral','#e6dcff'],`Omnissi Astral · fase ${x?stg(x.k):20}`,[x?`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}${am.length>1?' y '+am.slice(1).map(y=>`${fmt(y.v)} ${tn(y)}`).join(', '):''}.`:astLine,em.length?`${dayName} no abre ninguno de los elementos que te faltan. ${laterL}.`:`${dayName} abre Omnissi de ${open.join(' y ')}${els.some(e=>open.includes(e))?': es de tus elementos, aprovecha si te sobra energía':''}.`,en(x)],!x)}
+   card('Esencias',['i-astral','#e6dcff'],`Omnissi Astral, fase ${x?stg(x.k):20}`,[x?`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}${am.length>1?' y '+am.slice(1).map(y=>`${fmt(y.v)} ${tn(y)}`).join(', '):''}.`:astLine,em.length?`${dayName} no abre ninguno de los elementos que te faltan. ${laterL}.`:`${dayName} abre Omnissi de ${open.join(' y ')}${els.some(e=>open.includes(e))?': es de tus elementos, aprovecha si te sobra energía':''}.`,en(x)],!x)}
  }
  {const l=of('cre');
-  if(l.length){const x=l[0],c=elOf(x);card('Blasones',[CLI[c],'#8ec5ff'],`${CBOSS[c]} · fase ${stg(x.k)}`,[`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,l.length>1?'Después: '+l.slice(1).map(y=>`${nm(y)} (${fmt(y.v)}) en ${CBOSS[elOf(y)]}`).join(' · '):'',en(x)])}
-  else card('Blasones',['i-crest','#8ec5ff'],cls.length?cls.map(c=>CBOSS[c]).join(' · ')+' · fase 20':'Según tu próximo invocador',[cls.length?'No te falta ninguno. Si te sobra energía, los de tus clases: '+cls.map(c=>c.toLowerCase()).join(', ')+'.':'Cuerpo a cuerpo: Yskara · Distancia: Koltmos · Apoyo: Galvos · Tanque: Hyxxis.'],true)}
+  if(l.length){const x=l[0],c=elOf(x);card('Blasones',[CLI[c],'#8ec5ff'],`${CBOSS[c]}, fase ${stg(x.k)}`,[`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,l.length>1?'Después: '+l.slice(1).map(y=>`${nm(y)} (${fmt(y.v)}) en ${CBOSS[elOf(y)]}`).join('; '):'',en(x)])}
+  else card('Blasones',['i-crest','#8ec5ff'],cls.length?cls.map(c=>CBOSS[c]).join(', ')+', fase 20':'Según tu próximo invocador',[cls.length?'No te falta ninguno. Si te sobra energía, los de tus clases: '+cls.map(c=>c.toLowerCase()).join(', ')+'.':'Cuerpo a cuerpo en Yskara, distancia en Koltmos, apoyo en Galvos y tanque en Hyxxis.'],true)}
  {const l=of('run');
-  if(l.length){const x=l[0];card('Runas',['i-rune','#d9b98a'],esc(x.w),[`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,x.n?esc(x.n):'',l.length>1?'Después: '+l.slice(1).map(y=>`${nm(y)} (${fmt(y.v)})`).join(' · '):'',en(x)])}
-  else card('Runas',['i-rune','#d9b98a'],fas.length?fas.map(f=>`Cap. ${RCH[f][0]}`).join(' · '):'Según tu próximo invocador',[fas.length?'No te falta ninguna. Si sobra energía, las de tus facciones: '+fas.join(', ')+'.':'Cada facción tiene su capítulo de campaña.'],true)}
+  if(l.length){const x=l[0];card('Runas',['i-rune','#d9b98a'],esc(x.w),[`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,x.n?esc(x.n):'',l.length>1?'Después: '+l.slice(1).map(y=>`${nm(y)} (${fmt(y.v)})`).join('; '):'',en(x)])}
+  else card('Runas',['i-rune','#d9b98a'],fas.length?fas.map(f=>`Cap. ${RCH[f][0]}`).join(', '):'Según tu próximo invocador',[fas.length?'No te falta ninguna. Si sobra energía, las de tus facciones: '+fas.join(', ')+'.':'Cada facción tiene su capítulo de campaña.'],true)}
  {const x=of('spark')[0];
-  card('Titan Spark',['i-spark','#7be3ff'],'Pentiax · Normal fase 20',[x?`Faltan <span class="w">${fmt(x.v)}</span>. Unos 240 por partida.`:'No te falta. Se va en bloque en las estrellas 2, 4 y 6 de despertar y en el torneo de Titan Power Up de los chases.',en(x)],!x)}
+  card('Titan Spark',['i-spark','#7be3ff'],'Pentiax, Normal fase 20',[x?`Faltan <span class="w">${fmt(x.v)}</span>. Unos 240 por partida.`:'No te falta. Se va en bloque en las estrellas 2, 4 y 6 de despertar y en el torneo de Titan Power Up de los chases.',en(x)],!x)}
  {const xp=miss.xp||0,cm=miss.com1||0,ec=it.filter(x=>x.c==='eco'),any=xp||cm||ec.length;
-  card('XP y pollos',[cm||ec.length?'i-chick':'i-potion',cm||ec.length?'#ffd86b':'#7fd4ff'],any?'Campaña':'Guarda para el chase',[xp?`Experiencia: faltan <span class="w">${fmt(xp)}</span> ≈ ${fmt(Math.ceil(xp/150000))} pociones grandes.`:'',cm?`Comunes 1★: faltan <span class="w">${fmt(cm)}</span>. Guarda todos los que te salgan.`:'',ec.map(x=>`${nm(x)}: faltan ${fmt(x.v)} · ${esc(x.w)}`).join('<br>'),any?'':'Los torneos de Power Up dan puntos por subir: guarda pociones y comunes 1★ para esos días.'],!any)}
+  card('XP y pollos',[cm||ec.length?'i-chick':'i-potion',cm||ec.length?'#ffd86b':'#7fd4ff'],any?'Campaña':'Guarda para el chase',[xp?`Experiencia: faltan <span class="w">${fmt(xp)}</span> ≈ ${fmt(Math.ceil(xp/150000))} pociones grandes.`:'',cm?`Comunes 1★: faltan <span class="w">${fmt(cm)}</span>. Guarda todos los que te salgan.`:'',ec.map(x=>`${nm(x)}: faltan ${fmt(x.v)}, ${esc(x.w)}`).join('<br>'),any?'':'Los torneos de Power Up dan puntos por subir: guarda pociones y comunes 1★ para esos días.'],!any)}
  if(miss.gold)card('Oro',['i-coin','var(--gold)'],`Faltan ${fmt(miss.gold)}`,['No hay un sitio óptimo publicado: sale de casi todo.']);
  $('farmL').innerHTML=tips.join('');
  const tE=it.reduce((a,x)=>a+x.e,0);
- $('farmTot').textContent=it.length?`${DAYS[fDay]} · ≈ ${fmt(tE)} de energía para todo lo que falta`:(S.chars.some(c=>c.on)?'Con tu lista no te falta nada: esto es para ir guardando.':'No hay nada en la lista: esto es lo que siempre conviene tener.');
+ $('farmTot').textContent=it.length?`${DAYS[fDay]}: unas ${fmt(tE)} de energía para todo lo que falta`:(S.chars.some(c=>c.on)?'Con tu lista no te falta nada: esto es para ir guardando.':'No hay nada en la lista: esto es lo que siempre conviene tener.');
 }
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fDay=+b.dataset.d;renderFarm(lastMiss)});
+
+/* ---------- base de personajes del juego ---------- */
+let DB=[],DBN=new Map();
+const RLAB={leg:'Legendario',epi:'Épico',rar:'Raro',unc:'Poco común',com:'Común'};
+const findDB=name=>DBN.get(String(name||'').trim().toLowerCase());
+function applyDB(c,p){c.pid=p.id;c.name=p.nombre;if(RA[p.rareza])c.r=p.rareza;if(EL.includes(p.elemento))c.el=p.elemento;if(FA.includes(p.faccion))c.fa=p.faccion;if(CL.includes(p.clase))c.cl=p.clase;const st=RA[c.r][1];c.a0=Math.max(c.a0,st);c.a1=Math.max(c.a1,c.a0);return c}
+fetch('personajes.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ DB=(Array.isArray(d.personajes)?d.personajes:[]).filter(p=>p&&p.nombre);
+ DB.forEach(p=>DBN.set(String(p.nombre).toLowerCase(),p));
+ $('dbl').innerHTML=DB.map(p=>`<option value="${esc(p.nombre)}">${esc([RLAB[p.rareza],p.elemento,p.clase&&p.clase.toLowerCase(),p.faccion].filter(Boolean).join(', '))}</option>`).join('');
+ const pk=$('pick');pk.disabled=false;pk.placeholder=`Busca entre los ${DB.length} invocadores del juego para añadirlo`;
+ $('pickMsg').textContent='Al elegir uno se rellenan solos su rareza, elemento, facción y clase.';
+}).catch(()=>{$('pickMsg').textContent='No se pudo cargar personajes.json: pon el archivo junto a esta página. Mientras, puedes añadir invocadores a mano.'});
+function pickAdd(){
+ const pk=$('pick'),p=findDB(pk.value);if(!p)return;
+ const st=RA[p.rareza]?RA[p.rareza][1]:4;
+ const c=applyDB(newChar({a0:st,a1:st,w0:0,w1:0}),p);
+ S.chars.unshift(c);pk.value='';renderChars();upd();
+ $('pickMsg').textContent=`Añadido: ${p.nombre}. Marca con las estrellas lo que tiene y lo que quieres.`;
+ const card=chEl.querySelector('.ch');if(card)card.scrollIntoView({block:'nearest'});
+}
+$('pick').addEventListener('change',pickAdd);
+$('pick').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pickAdd()}});
 
 /* ---------- invocadores ---------- */
 const opt=(arr,v)=>arr.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`}).join('');
@@ -524,8 +565,8 @@ function charHTML(c){
  const ec=ELC[c.el];
  return `<article class="ch${c.on?'':' off'}" data-id="${esc(c.id)}" style="--rc:var(--r-${c.r});--ec:${ec}">
  <div class="ch-h">
-  <div class="av" title="${esc(c.el)} · ${esc(c.cl)}">${svg(eid(c.el),'','e')}<span class="cb">${svg(CLI[c.cl],'')}</span></div>
-  <input class="nm" data-f="name" value="${esc(c.name)}" aria-label="Nombre del invocador">
+  <div class="av" title="${esc(c.el)}, ${esc(c.cl).toLowerCase()}">${svg(eid(c.el),'','e')}<span class="cb">${svg(CLI[c.cl],'')}</span></div>
+  <input class="nm" data-f="name" list="dbl" autocomplete="off" value="${esc(c.name)}" aria-label="Nombre del invocador">
    <div class="pills">
     <label class="pill rar"><span class="sr">Rareza</span><select data-f="r">${opt(Object.entries(RA).map(([k,v])=>[k,v[0]]),c.r)}</select></label>
     <label class="pill">${svg(eid(c.el),ec)}<span class="sr">Elemento</span><select data-f="el">${opt(EL,c.el)}</select></label>
@@ -581,7 +622,7 @@ function paintCard(card,c){
 const chEl=$('chars');
 const findC=card=>S.chars.find(x=>x.id===card.dataset.id);
 function renderChars(){
- chEl.innerHTML=S.chars.length?S.chars.map(charHTML).join(''):`<div class="empty">${svg('i-star','var(--gold)','i xl')}<p>Aún no hay invocadores. Pulsa «Añadir invocador» para empezar.</p></div>`;
+ chEl.innerHTML=S.chars.length?S.chars.map(charHTML).join(''):`<div class="empty">${svg('i-star','var(--gold)','i xl')}<p>Aún no hay invocadores. Búscalos arriba por su nombre o pulsa «Añadir invocador».</p></div>`;
  chEl.querySelectorAll('.ch').forEach(card=>paintCard(card,findC(card)));
  $('sampleNote').hidden=!S.sample;
 }
@@ -602,6 +643,11 @@ chEl.addEventListener('input',e=>{
   upd();return;
  }else return;
  paintCard(card,c);upd();
+});
+chEl.addEventListener('change',e=>{
+ const t=e.target;if(t.dataset.f!=='name')return;const card=t.closest('.ch');if(!card)return;const c=findC(card);if(!c)return;
+ const p=findDB(t.value);if(!p||c.pid===p.id&&c.name===p.nombre)return;
+ applyDB(c,p);const tmp=document.createElement('div');tmp.innerHTML=charHTML(c);const nw=tmp.firstElementChild;card.replaceWith(nw);paintCard(nw,c);upd();
 });
 chEl.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const card=b.closest('.ch');if(!card)return;const c=findC(card);if(!c)return;
@@ -634,7 +680,7 @@ function renderRes(){
   if(r.m.g!==g){g=r.m.g;const[gi,gc]=GI[g];h+=`<h3 class="gh">${svg(gi,gc)}${esc(g)}</h3>`}
   const[id,col]=ico(r.m.k),pct=Math.min(100,r.nd?r.have/r.nd*100:100);
   const right=r.pol?`<b class="okc">${svg('i-chick','')}con pollos</b>`:bad?`<b class="miss">faltan ${fmt(r.fc)}</b>`:`<b class="okc">${svg('i-check','')}listo</b>`;
-  const sub=`tienes ${fmt(r.have)} de ${fmt(r.nd)}`+(R.cv&&r.m.f!=null&&r.f!==r.fc?` · sin convertir faltarían ${fmt(r.f)}`:'')+(r.pol?` · los ${fmt(r.f)} que faltan se hacen con pollos`:'');
+  const sub=`tienes ${fmt(r.have)} de ${fmt(r.nd)}`+(R.cv&&r.m.f!=null&&r.f!==r.fc?`; sin convertir faltarían ${fmt(r.f)}`:'')+(r.pol?`; los ${fmt(r.f)} que faltan se hacen con pollos`:'');
   h+=`<div class="br${bad?' bad':''}">${svg(id,col,'i big')}<div><div class="br-t"><span>${esc(r.m.n)}${pips(r.m)}</span>${right}</div><div class="bar"><i style="width:${pct.toFixed(1)}%;background:${col}"></i></div><div class="tiny num">${sub}</div></div></div>`;
  });
  $('resL').innerHTML=h||(R.rows.length?`<p class="okc" style="margin:12px 0">${svg('i-check','')} No te falta nada.</p>`:'<p class="tiny" style="margin:12px 0">Añade invocadores y marca «Sumar» para ver lo que falta.</p>');
@@ -644,18 +690,18 @@ function renderRes(){
  renderTop(R);renderFarm(R.mo);
 }
 function renderTop(R){
- const act=S.chars.filter(c=>c.on).length,total=R.rows.length,bad=R.rows.filter(r=>!r.pol&&r.fc>0).length,done=total-bad;
+ const on=S.chars.filter(c=>c.on),total=R.rows.length,bad=R.rows.filter(r=>!r.pol&&r.fc>0).length;
  const gm=Math.max(0,(R.tot.gold||0)-haveOf('gold'));
  const en=Object.entries(R.mo).reduce((a,[k,v])=>{const r=src(k).r;return a+(r?Math.ceil(v/r):0)},0);
- $('kpis').innerHTML=[
-  ['i-users','var(--awk)',act,act===1?'invocador sumado':'invocadores sumados'],
-  ['i-coin','var(--gold)',fmt(gm),'oro que falta'],
-  ['i-alert',bad?'var(--bad)':'var(--ok)',bad,bad===1?'material con faltante':'materiales con faltante'],
-  ['i-bolt','#7be3ff',en?'≈ '+fmt(en):'0','energía para farmearlo']
- ].map(([id,col,b,s])=>`<div class="kpi">${svg(id,col,'i big')}<div><b class="num">${b}</b><span>${s}</span></div></div>`).join('');
- const pct=total?Math.round(done/total*100):0,C=2*Math.PI*68;
- const f=$('rgF');f.setAttribute('stroke-dasharray',`${(C*pct/100).toFixed(1)} 999`);f.style.opacity=pct?1:0;
- $('ring').innerHTML=`<b>${total?pct+'%':'—'}</b><span>${total?`${done} de ${total} materiales listos`:'añade invocadores'}</span>`;
+ $('sum').innerHTML=!on.length?'Añade los invocadores que quieres subir, marca hasta qué estrella y apunta lo que tienes: aquí verás lo que falta y qué farmear hoy.'
+  :!bad?`Tienes todo lo necesario para los ${on.length} invocadores de tu plan.`
+  :`Para ${on.length===1?'tu invocador':`tus ${on.length} invocadores`} te faltan <b>${bad}</b> de ${total} materiales${gm?`, entre ellos <b>${fmt(gm)}</b> de oro`:''}${en?`. Farmearlo lleva unas <b>${fmt(en)}</b> de energía`:''}.`;
+ const row=(c)=>{const st=(have,want,cls)=>`<span class="bst ${cls}">${[1,2,3,4,5,6].map(v=>svg('i-star','',v<=have?'i on':v<=want?'i tgt':'i off')).join('')}</span>`;
+  return`<div class="brw"><span class="bn">${svg(eid(c.el),ELC[c.el])}<span>${esc(c.name)}</span>${c.n>1?`<small>×${c.n}</small>`:''}</span>${st(c.a0,c.a1,'ba')}${st(c.w0,c.w1,'bw')}</div>`};
+ const max=7;
+ $('board').innerHTML=on.length?`<div class="bh"><span>Tu plan</span><span>Ascensión</span><span>Despertar</span></div>${on.slice(0,max).map(row).join('')}${on.length>max?`<div class="bmore">y ${on.length-max} más en la lista</div>`:''}`
+  :`<div class="bempty"><span>Tu plan está vacío.</span><button type="button" class="pri" id="add2">${svg('i-plus','')}Añadir invocador</button></div>`;
+ const a2=$('add2');if(a2)a2.onclick=()=>$('add').click();
 }
 $('onlyMiss').onchange=renderRes;
 $('usePol').onchange=e=>{S.pollos=e.target.checked;upd()};
@@ -728,7 +774,7 @@ $('reset').onclick=()=>{const prev=JSON.stringify(S);S={inv:{},chars:[],mc:S.mc,
 const refT=(t,h,rows)=>`<div class="panel scroll"><h3>${t}</h3><table class="num"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${typeof x==='number'?fmt(x):x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 $('ref').innerHTML=
  refT('Oro de ascensión (ecos = estrella actual)',['Paso','Ecos','Común','P. común','Raro','Épico','Legend.'],[1,2,3,4,5].map(s=>[`${s}★→${s+1}★`,s,...['com','unc','rar','epi','leg'].map(r=>GOLD[r][s]||'—')]))+
- [['Despertar · Común a Raro',CR],['Despertar · Épico',EP],['Despertar · Legendario',LE]].map(([t,T])=>refT(t,['Estrella','Runas','Elemento','Astral','Blasones','Spark'],T.map((r,i)=>[i+1+'★',...r.map(v=>v||'—')]))).join('');
+ [['Despertar de común a raro',CR],['Despertar de épico',EP],['Despertar de legendario',LE]].map(([t,T])=>refT(t,['Estrella','Runas','Elemento','Astral','Blasones','Spark'],T.map((r,i)=>[i+1+'★',...r.map(v=>v||'—')]))).join('');
 
 all();
 
