@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificador de recursos Invokers</title>
-<meta name="claude:search" content="Calculadora de recursos para subir personajes de Invokers: Titan Legacy: ascensión, despertar, esencias, runas, blasones, Titan Spark, oro y ecos. Añades invocadores con su estrella actual y objetivo, apuntas tu inventario y ves lo que falta. Exporta e importa los datos en JSON. Estilo oscuro de fantasía con estrellas doradas y moradas.">
+<meta name="claude:search" content="Calculadora de recursos para subir personajes de Invokers: Titan Legacy: ascensión, despertar por nodos, esencias, runas, blasones, Titan Spark, oro, ecos y pociones de experiencia. Añades invocadores con su estrella actual y objetivo, apuntas tu inventario y ves lo que falta. Exporta e importa los datos en JSON. Estilo oscuro de fantasía con estrellas doradas y moradas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -46,9 +46,6 @@ header p{color:#c9c0e3;margin:8px 0 0;max-width:70ch}
   <div class="stars">★★★★★<i>★</i></div>
   <h1>Planificador de recursos</h1>
   <p>Invokers: Titan Legacy · añade los invocadores que quieres subir para el próximo chase, elige hasta qué estrella de ascensión y de despertar, apunta lo que tienes y mira lo que te falta.</p>
-  <div class="bar">
-   <label>Plan que se suma<select id="planSel"></select></label>
-  </div>
   <div class="kpis" id="kpis"></div>
  </div>
 </header>
@@ -90,8 +87,9 @@ main{padding:24px 0 40px}
    <div id="chars"></div>
   </section>
   <section class="res">
-   <div class="sec-h"><h2>Lo que falta</h2><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="onlyMiss" style="width:20px;min-height:20px"> Solo faltantes</label></div>
+   <div class="sec-h"><h2>Lo que falta</h2><div class="btns"><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="usePol" style="width:20px;min-height:20px"> Cubrir ecos con pollos</label><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="onlyMiss" style="width:20px;min-height:20px"> Solo faltantes</label></div></div>
    <div class="card scroll"><table class="num" id="resT"></table></div>
+   <p class="tiny" id="xpNote"></p>
    <p class="tiny">«Tras convertir» usa tus sobrantes del nivel inferior en el comerciante (10 → 1), sin tocar lo que ya necesitas de ese nivel.</p>
   </section>
  </div>
@@ -101,7 +99,7 @@ main{padding:24px 0 40px}
 #inv{background:var(--panel);border-top:1px solid var(--line);padding:28px 0}
 .invg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .invg h3{font-size:18px;margin-bottom:6px}
-.invg td input{width:92px;min-height:36px;text-align:right;padding:4px 6px}
+.invg td{padding:4px}.invg td input{width:100%;min-width:64px;max-width:110px;min-height:36px;text-align:right;padding:4px 6px}.invg td:first-child{width:38%}
 </style>
 <section id="inv">
  <div class="wrap">
@@ -130,6 +128,11 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;d
   <textarea id="ta" placeholder="Pega aquí un JSON exportado y pulsa «Importar lo pegado»"></textarea>
   <div id="msg" role="status"></div>
 
+  <div class="card" style="margin-top:24px">
+   <h3 style="font-size:20px">Coste del nodo principal</h3>
+   <p class="tiny">El nodo principal es el que vuelve morada la estrella. Su coste suelto no está publicado: míralo en el juego al tocar el nodo y apúntalo aquí una vez (Esencia Astral y Esencia de elemento). Se usa cuando eliges «Solo el nodo principal».</p>
+   <div class="refg" id="mcT"></div>
+  </div>
   <details>
    <summary>Tablas de costes que usa el panel</summary>
    <div class="refg" id="ref"></div>
@@ -153,6 +156,12 @@ const EP=[[75,17,35,40,0],[80,20,45,60,70],[50,15,24,60,0],[60,15,35,80,350],[50
 const LE=[[100,25,60,60,0],[120,30,70,100,100],[75,25,38,80,0],[80,25,50,100,500],[75,18,40,80,0],[60,30,90,100,2500]];
 const AW={com:CR,unc:CR,rar:CR,epi:EP,leg:LE};
 const XP50=1618300,XP60=3814300;
+// coste de UN pollo de cada estrella hecho desde comunes 1★: [comunes, XP, oro]
+const FOOD=[0,[1,0,0],[2,8000,250],[6,66000,3250],[24,418000,28000],[120,2532800,170000]];
+const POT=[['pot_s','Poción pequeña',100],['pot_m','Poción mediana',1000],['pot_n','Poción normal',20000],['pot_l','Poción grande',150000]];
+const GRP={com:'cr',unc:'cr',rar:'cr',epi:'ep',leg:'le'},GRN={cr:'Común a Raro',ep:'Épico',le:'Legendario'};
+const xpHave=()=>POT.reduce((a,p)=>a+(+S.inv[p[0]]||0)*p[2],0);
+const haveOf=k=>k==='xp'?xpHave():(+S.inv[k]||0);
 
 const KEY='itl-planner-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -163,22 +172,26 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 // lista de materiales en orden
 const MATS=[];
 MATS.push({k:'gold',n:'Oro',g:'Otros'},{k:'xp',n:'XP',g:'Otros'},{k:'spark',n:'Titan Spark',g:'Otros'});
-for(let s=1;s<=5;s++)MATS.push({k:'eco_'+s,n:`Ecos ${s}★`,g:'Ecos'});
+for(let s=1;s<=5;s++)MATS.push({k:'eco_'+s,n:`Ecos / pollos ${s}★`,g:'Ecos y pollos'});
+MATS.push({k:'com1',n:'Comunes 1★ para pollos',g:'Ecos y pollos'});
 TE.forEach((t,i)=>MATS.push({k:'ast_'+i,n:'Esencia Astral '+t,g:'Astral',f:'ast',t:i}));
 EL.forEach(e=>TE.forEach((t,i)=>MATS.push({k:`ele_${e}_${i}`,n:`Esencia ${e} ${t}`,g:'Elemento',f:'ele_'+e,t:i})));
 FA.forEach(f=>TR.forEach((t,i)=>MATS.push({k:`run_${f}_${i}`,n:`Runa ${f} ${t}`,g:'Runas',f:'run_'+f,t:i})));
 CL.forEach(c=>TC.forEach((t,i)=>MATS.push({k:`cre_${c}_${i}`,n:`Blasón ${c} ${t}`,g:'Blasones',f:'cre_'+c,t:i})));
 const MI=Object.fromEntries(MATS.map(m=>[m.k,m]));
 
-const newChar=o=>Object.assign({id:uid(),name:'Nuevo invocador',r:'epi',el:'Tierra',fa:'Eldrin',cl:'Tanque',plan:'Próximo chase',n:1,a0:4,a1:5,w0:0,w1:4,xp:0,on:true,inc:{main:true,run:true,cre:true,spk:true}},o||{});
+const newChar=o=>Object.assign({id:uid(),name:'Nuevo invocador',r:'epi',el:'Tierra',fa:'Eldrin',cl:'Tanque',plan:'Próximo chase',n:1,a0:4,a1:5,w0:0,w1:4,last:'all',xp:0,on:true,inc:{main:true,run:true,cre:true,spk:true}},o||{});
 const SAMPLE=()=>({sample:true,plan:'Todos',inv:{},chars:[
  newChar({name:'Épico de ejemplo',r:'epi',el:'Agua',fa:'Magi',cl:'Apoyo',a0:4,a1:5,w0:2,w1:4,xp:XP50}),
- newChar({name:'Legendario de ejemplo (solo 1★ de despertar)',r:'leg',el:'Fuego',fa:'Cambion',cl:'Ataque a distancia',a0:5,a1:5,w0:0,w1:1,inc:{main:true,run:false,cre:false,spk:false}})]});
+ newChar({name:'Legendario de ejemplo (solo 1★ de despertar)',r:'leg',el:'Fuego',fa:'Cambion',cl:'Ataque a distancia',a0:5,a1:5,w0:0,w1:1,last:'main'})]});
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.chars))S=SAMPLE();
 S.inv=S.inv||{};
+const fix=()=>{S.inv=S.inv||{};delete S.inv.xp;S.mc=S.mc||{};['cr','ep','le'].forEach(g=>{if(!Array.isArray(S.mc[g]))S.mc[g]=[0,1,2,3,4,5].map(()=>[0,0])});S.chars.forEach(c=>{c.last=c.last||'all';c.inc=Object.assign({main:true,run:true,cre:true,spk:true},c.inc||{})})};
+fix();
+if(S.pollos==null)S.pollos=true;
 
 /* ---------- cálculo ---------- */
 function need(c){
@@ -187,8 +200,10 @@ function need(c){
  const a0=Math.max(st,+c.a0||st),a1=Math.max(a0,+c.a1||a0);
  for(let s=a0;s<Math.min(a1,6);s++){add('eco_'+s,s);add('gold',GOLD[c.r][s]||0)}
  const T=AW[c.r];
- for(let l=(+c.w0||0)+1;l<=Math.min(6,+c.w1||0);l++){
+ const top=Math.min(6,+c.w1||0);
+ for(let l=(+c.w0||0)+1;l<=top;l++){
   const r=T[l-1],t=Math.floor((l-1)/2);
+  if(l===top&&c.last==='main'){const m=S.mc[GRP[c.r]][l-1];add('ast_'+t,+m[0]||0);add(`ele_${c.el}_${t}`,+m[1]||0);continue}
   if(c.inc.main){add('ast_'+t,r[2]);add(`ele_${c.el}_${t}`,r[1])}
   if(c.inc.run)add(`run_${c.fa}_${t}`,r[0]);
   if(c.inc.cre)add(`cre_${c.cl}_${t}`,r[3]);
@@ -199,7 +214,7 @@ function need(c){
 }
 function totals(){
  const o={};
- S.chars.filter(c=>c.on&&(S.plan==='Todos'||c.plan===S.plan)).forEach(c=>{for(const[k,v]of Object.entries(need(c)))o[k]=(o[k]||0)+v});
+ S.chars.filter(c=>c.on).forEach(c=>{for(const[k,v]of Object.entries(need(c)))o[k]=(o[k]||0)+v});
  return o;
 }
 function withConv(tot){
@@ -232,7 +247,6 @@ function charHTML(c){
   <label>Elemento<select data-f="el">${opt(EL,c.el)}</select></label>
   <label>Facción<select data-f="fa">${opt(FA,c.fa)}</select></label>
   <label>Clase<select data-f="cl">${opt(CL,c.cl)}</select></label>
-  <label>Plan / chase<input data-f="plan" value="${esc(c.plan)}" list="plans"></label>
   <label>Copias<input type="number" min="1" data-f="n" value="${c.n}"></label>
  </div>
  <div class="rng">
@@ -241,11 +255,13 @@ function charHTML(c){
    <label>Objetivo<select data-f="a1">${starOpts(st,c.a1)}</select></label></fieldset>
   <fieldset class="w"><legend>Despertar ★ morada</legend>
    <label>Ahora<select data-f="w0">${starOpts(0,c.w0)}</select></label>
-   <label>Objetivo<select data-f="w1">${starOpts(0,c.w1)}</select></label></fieldset>
+   <label>Objetivo<select data-f="w1">${starOpts(0,c.w1)}</select></label>
+   <label style="grid-column:1/-1">En la estrella objetivo<select data-f="last">${opt([['all','Todos los nodos'],['main','Solo el nodo principal']],c.last)}</select></label></fieldset>
   <label>XP que le falta<input type="number" min="0" data-f="xp" value="${c.xp}">
    <span class="xb"><button data-xp="${XP50}">1→50</button><button data-xp="${XP60}">1→60</button><button data-xp="${XP60-XP50}">50→60</button><button data-xp="0">0</button></span></label>
  </div>
  <div class="chk">
+  <span class="tiny" style="width:100%">En las estrellas completas, sumar:</span>
   <label><input type="checkbox" data-i="main" ${c.inc.main?'checked':''}> Astral + elemento</label>
   <label><input type="checkbox" data-i="run" ${c.inc.run?'checked':''}> Runas (Atq/Def/Vida)</label>
   <label><input type="checkbox" data-i="cre" ${c.inc.cre?'checked':''}> Blasones (stats)</label>
@@ -262,6 +278,7 @@ function charSummary(c){
  const w=[];
  if(+c.w1>+c.a1)w.push('El despertar no puede pasar de la estrella de ascensión: sube la ascensión a '+c.w1+'★.');
  if(+c.a1<+c.a0||+c.w1<+c.w0)w.push('El objetivo es menor que lo que ya tienes.');
+ if(c.last==='main'&&+c.w1>+c.w0){const m=S.mc[GRP[c.r]][c.w1-1];if(!(+m[0]||+m[1]))w.push(`Falta el coste del nodo principal de la ${c.w1}★ (${GRN[GRP[c.r]]}): apúntalo en «Coste del nodo principal», más abajo.`)}
  card.querySelector('[data-w]').textContent=w.join(' ');
  card.classList.toggle('off',!c.on);
 }
@@ -270,31 +287,32 @@ function renderChars(){
  S.chars.forEach(charSummary);
  $('sampleNote').hidden=!S.sample;
 }
-function plans(){return[...new Set(S.chars.map(c=>c.plan).filter(Boolean))]}
-function renderPlans(){
- const p=plans();if(S.plan!=='Todos'&&!p.includes(S.plan))S.plan='Todos';
- $('planSel').innerHTML=opt(['Todos',...p],S.plan);
- let dl=$('plans');if(!dl){dl=document.createElement('datalist');dl.id='plans';document.body.append(dl)}
- dl.innerHTML=p.map(x=>`<option value="${esc(x)}">`).join('');
-}
+function renderPlans(){}
 
 /* ---------- resultados ---------- */
 function renderRes(){
- const tot=totals(),aft=withConv(tot),only=$('onlyMiss').checked;
+ const tot=totals(),only=$('onlyMiss').checked,px={xp:0,gold:0,com1:0},pol={};
+ if(S.pollos)for(let s=1;s<=5;s++){const m=Math.max(0,(tot['eco_'+s]||0)-haveOf('eco_'+s));if(m){pol['eco_'+s]=m;px.com1+=m*FOOD[s][0];px.xp+=m*FOOD[s][1];px.gold+=m*FOOD[s][2]}}
+ for(const k in px)if(px[k])tot[k]=(tot[k]||0)+px[k];
+ const aft=withConv(tot);
  let rows='',miss=0,missC=0,g='';
+ const rowGroup=m=>{if(m.g===g)return'';g=m.g;return`<tr><th colspan="5" style="text-align:left;color:var(--ink);padding-top:12px">${g}</th></tr>`};
  MATS.forEach(m=>{
   const nd=tot[m.k]||0;if(!nd)return;
-  const have=+S.inv[m.k]||0,f=Math.max(0,nd-have),fc=m.f!=null?aft[m.k]:f;
+  const have=haveOf(m.k);let f=Math.max(0,nd-have),fc=m.f!=null?aft[m.k]:f;
+  if(pol[m.k]){if(!only){rows+=rowGroup(m);rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="okc">${fmt(f)} con pollos</td><td>—</td></tr>`}return}
   if(f>0)miss++;if(fc>0)missC++;
   if(only&&!f)return;
-  if(m.g!==g){g=m.g;rows+=`<tr><th colspan="5" style="text-align:left;color:var(--ink);padding-top:12px">${g}</th></tr>`}
+  rows+=rowGroup(m);
   rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="${f?'miss':'okc'}">${f?fmt(f):'✓'}</td><td class="${fc?'miss':'okc'}">${m.f!=null?(fc?fmt(fc):'✓'):'—'}</td></tr>`;
  });
  $('resT').innerHTML=rows?`<thead><tr><th>Material</th><th>Necesitas</th><th>Tienes</th><th>Faltan</th><th>Tras convertir</th></tr></thead><tbody>${rows}</tbody>`:'<tr><td>No hay nada que calcular: añade invocadores o marca «Sumar».</td></tr>';
- const act=S.chars.filter(c=>c.on&&(S.plan==='Todos'||c.plan===S.plan)).length;
+ const xm=Math.max(0,(tot.xp||0)-xpHave());
+ $('xpNote').textContent=(xm?`XP que falta: ${fmt(xm)} ≈ ${fmt(Math.ceil(xm/150000))} pociones grandes (o ${fmt(Math.ceil(xm/20000))} normales).`:'')+(px.com1?` Preparar los pollos cuesta ${fmt(px.com1)} comunes, ${fmt(px.xp)} de XP y ${fmt(px.gold)} de oro, ya sumados arriba.`:'');
+ const act=S.chars.filter(c=>c.on).length;
  const gm=Math.max(0,(tot.gold||0)-(+S.inv.gold||0));
  $('kpis').innerHTML=[
-  ['',act,'invocadores en el plan'],
+  ['',act,'invocadores sumados'],
   [gm?'bad':'ok',fmt(tot.gold||0),'oro necesario'+(gm?` · faltan ${fmt(gm)}`:'')],
   [miss?'bad':'ok',miss,'materiales con faltante'],
   [missC?'bad':'ok',missC,'faltantes tras convertir']
@@ -304,11 +322,12 @@ function renderRes(){
 /* ---------- inventario ---------- */
 function renderInv(){
  const box=(title,rows,heads)=>`<div><h3>${title}</h3><div class="scroll"><table><thead><tr><th></th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
- const inp=k=>`<td><input type="number" min="0" data-k="${k}" value="${+S.inv[k]||''}" placeholder="0" aria-label="${esc(MI[k].n)}"></td>`;
+ const inp=k=>`<td><input type="number" min="0" data-k="${k}" value="${+S.inv[k]||''}" placeholder="0" aria-label="${esc(MI[k]?MI[k].n:(POT.find(p=>p[0]===k)||[,''])[1])}"></td>`;
  const fam=(names,pre)=>names.map(n=>`<tr><td>${esc(n)}</td>${[0,1,2].map(i=>inp(`${pre}_${n}_${i}`)).join('')}</tr>`).join('');
  $('invg').innerHTML=
-  box('General',`<tr><td>Oro</td>${inp('gold')}</tr><tr><td>XP (comida)</td>${inp('xp')}</tr><tr><td>Titan Spark</td>${inp('spark')}</tr>`,['Cantidad'])+
-  box('Ecos',[1,2,3,4,5].map(s=>`<tr><td>Ecos ${s}★</td>${inp('eco_'+s)}</tr>`).join(''),['Cantidad'])+
+  box('General',`<tr><td>Oro</td>${inp('gold')}</tr><tr><td>Titan Spark</td>${inp('spark')}</tr>`,['Cantidad'])+
+  box('Pociones de experiencia',POT.map(p=>`<tr><td>${p[1]} <span class="tiny">(${fmt(p[2])} XP)</span></td>${inp(p[0])}</tr>`).join('')+`<tr><td><b>XP total</b></td><td class="num"><b id="xpTot">${fmt(xpHave())}</b></td></tr>`,['Cantidad'])+
+  box('Ecos y pollos',[1,2,3,4,5].map(s=>`<tr><td>Ecos o pollos listos ${s}★</td>${inp('eco_'+s)}</tr>`).join('')+`<tr><td>Comunes 1★ sin usar</td>${inp('com1')}</tr>`,['Cantidad'])+
   box('Esencia Astral',`<tr><td>Astral</td>${[0,1,2].map(i=>inp('ast_'+i)).join('')}</tr>`,TE)+
   box('Esencias de elemento',fam(EL,'ele'),TE)+
   box('Runas de facción',fam(FA,'run'),TR)+
@@ -320,7 +339,7 @@ let tm;
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  }
-function all(){renderPlans();renderChars();renderRes();renderInv()}
+let all=function(){$('usePol').checked=!!S.pollos;renderPlans();renderChars();renderRes();renderInv()}
 function touched(){if(S.sample){S.sample=false;$('sampleNote').hidden=true}save()}
 
 /* ---------- eventos ---------- */
@@ -333,7 +352,6 @@ charsEl.addEventListener('input',e=>{
  else if(t.dataset.i)c.inc[t.dataset.i]=t.checked;
  else return;
  if(t.dataset.f==='r'){const st=RA[c.r][1];c.a0=Math.max(c.a0,st);c.a1=Math.max(c.a1,st);const i=S.chars.indexOf(c);card.outerHTML=charHTML(c);}
- if(t.dataset.f==='plan')renderPlans();
  charSummary(c);renderRes();touched();
 });
 charsEl.addEventListener('click',e=>{
@@ -344,18 +362,20 @@ charsEl.addEventListener('click',e=>{
  if(b.dataset.act==='dup'){S.chars.splice(i+1,0,{...structuredClone(c),id:uid(),name:c.name+' (copia)'})}
  touched();renderPlans();renderChars();renderRes();
 });
-$('add').onclick=()=>{S.chars.unshift(newChar({plan:S.plan!=='Todos'?S.plan:'Próximo chase'}));touched();renderPlans();renderChars();renderRes();charsEl.querySelector('.nm').select()};
-$('planSel').onchange=e=>{S.plan=e.target.value;save();renderRes()};
+$('add').onclick=()=>{S.chars.unshift(newChar());touched();renderPlans();renderChars();renderRes();charsEl.querySelector('.nm').select()};
 $('onlyMiss').onchange=renderRes;
-$('invg').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.inv[k]=Math.max(0,+e.target.value||0);renderRes();touched()});
+$('usePol').onchange=e=>{S.pollos=e.target.checked;renderRes();touched()};
+$('invg').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.inv[k]=Math.max(0,+e.target.value||0);const xt=$('xpTot');if(xt)xt.textContent=fmt(xpHave());renderRes();touched()});
 
 const msg=(t,bad)=>{const m=$('msg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)'};
-const exportJSON=()=>JSON.stringify({app:'invokers-planner',version:1,exported:new Date().toLocaleString('es-ES'),plan:S.plan,inv:S.inv,chars:S.chars},null,1);
+const exportJSON=()=>JSON.stringify({app:'invokers-planner',version:1,exported:new Date().toLocaleString('es-ES'),pollos:S.pollos,inv:S.inv,mc:S.mc,chars:S.chars},null,1);
 $('cp').onclick=async()=>{const j=exportJSON();$('ta').value=j;try{await navigator.clipboard.writeText(j);msg('Datos copiados al portapapeles (y puestos en el cuadro).')}catch(e){msg('No se pudo copiar solo: selecciona el texto del cuadro y cópialo.',true)}};
 function importText(txt){
  try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.chars)||typeof d.inv!=='object')throw 0;
-  S={plan:d.plan||'Todos',inv:{},chars:d.chars.map(c=>newChar({...c,id:uid(),inc:{main:true,run:true,cre:true,spk:true,...(c.inc||{})}}))};
-  for(const[k,v]of Object.entries(d.inv||{}))if(MI[k])S.inv[k]=Math.max(0,+v||0);
+  S={plan:'Todos',pollos:d.pollos!==false,inv:{},mc:null,chars:d.chars.map(c=>newChar({...c,id:uid(),inc:{main:true,run:true,cre:true,spk:true,...(c.inc||{})}}))};
+  for(const[k,v]of Object.entries(d.inv||{}))if(MI[k]||POT.some(p=>p[0]===k))S.inv[k]=Math.max(0,+v||0);
+  if(d.mc&&typeof d.mc==='object'){S.mc={};['cr','ep','le'].forEach(g=>{if(Array.isArray(d.mc[g]))S.mc[g]=[0,1,2,3,4,5].map(i=>[+(d.mc[g][i]||[])[0]||0,+(d.mc[g][i]||[])[1]||0])})}
+  fix();
   save();all();msg(`Importado: ${S.chars.length} invocadores e inventario.`)}
  catch(e){msg('Ese texto no es un export válido del planificador.',true)}
 }
@@ -364,7 +384,7 @@ $('fileBtn').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
 let armed=false;
 $('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Pulsa otra vez para vaciar';setTimeout(()=>{armed=false;e.target.textContent='Vaciar todo'},4000);return}
- S={plan:'Todos',inv:{},chars:[]};armed=false;e.target.textContent='Vaciar todo';save();all();msg('Todo vacío. Si querías guardarlo, importa tu último export.')};
+ S={plan:'Todos',inv:{},chars:[],mc:S.mc};armed=false;e.target.textContent='Vaciar todo';save();all();msg('Todo vacío. Si querías guardarlo, importa tu último export.')};
 
 /* ---------- referencia ---------- */
 const refT=(t,h,rows)=>`<div class="card scroll"><h3 style="font-size:16px;margin-bottom:6px">${t}</h3><table class="num"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${typeof x==='number'?fmt(x):x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -372,6 +392,11 @@ $('ref').innerHTML=
  refT('Oro de ascensión (ecos = estrella actual)',['Paso','Ecos','Común','P. común','Raro','Épico','Legend.'],[1,2,3,4,5].map(s=>[`${s}★→${s+1}★`,s,...['com','unc','rar','epi','leg'].map(r=>GOLD[r][s]||'—')]))+
  [['Despertar · Común a Raro',CR],['Despertar · Épico',EP],['Despertar · Legendario',LE]].map(([t,T])=>refT(t,['Nivel','Runas','Elemento','Astral','Blasones','Spark'],T.map((r,i)=>[i+1+'★',...r.map(v=>v||'—')]))).join('');
 
+function renderMc(){
+ $('mcT').innerHTML=['cr','ep','le'].map(g=>`<div class="scroll"><table class="num"><thead><tr><th>${GRN[g]}</th><th>Astral</th><th>Elemento</th></tr></thead><tbody>${S.mc[g].map((m,i)=>`<tr><td>${i+1}★ <span class="tiny">${TE[Math.floor(i/2)]}</span></td>${[0,1].map(j=>`<td><input type="number" min="0" data-mc="${g},${i},${j}" value="${+m[j]||''}" placeholder="?" style="width:80px;min-height:36px;text-align:right" aria-label="${GRN[g]} ${i+1} estrella ${j?'elemento':'astral'}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+}
+$('mcT').addEventListener('input',e=>{const d=e.target.dataset.mc;if(!d)return;const[g,i,j]=d.split(',');S.mc[g][+i][+j]=Math.max(0,+e.target.value||0);S.chars.forEach(charSummary);renderRes();touched()});
+const _all=all;all=()=>{_all();renderMc()};
 all();
 
 /* ---------- descarga ---------- */
