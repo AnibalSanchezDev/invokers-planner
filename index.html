@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificador de recursos Invokers</title>
-<meta name="claude:search" content="Calculadora de recursos para subir personajes de Invokers: Titan Legacy: ascensión, despertar por nodos, esencias, runas, blasones, Titan Spark, oro, ecos y pociones de experiencia. Añades invocadores con su estrella actual y objetivo, apuntas tu inventario y ves lo que falta. Exporta e importa los datos en JSON. Estilo oscuro de fantasía con estrellas doradas y moradas.">
+<meta name="claude:search" content="Calculadora de recursos para subir personajes de Invokers: Titan Legacy: ascensión, despertar por nodos, esencias, runas, blasones, Titan Spark, oro, ecos y pociones de experiencia, y recomienda qué farmear. Añades invocadores con su estrella actual y objetivo, apuntas tu inventario y ves lo que falta. Exporta e importa los datos en JSON. Estilo oscuro de fantasía con estrellas doradas y moradas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,24 @@ main{padding:24px 0 40px}
 </main>
 
 <style>
+#farm{padding:8px 0 32px}
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.fi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-left:5px solid var(--awk)}
+.fi.gen{border-left-color:var(--gold)}
+.fi h3{font-family:Figtree;font-size:17px;font-weight:800}
+.fi p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.fi .w{color:var(--ink);font-weight:600}
+.fi .e{font-size:13px;margin-top:6px}
+</style>
+<section id="farm">
+ <div class="wrap">
+  <div class="sec-h"><h2>Qué farmear</h2><span class="tiny" id="farmTot"></span></div>
+  <div class="fl" id="farmL"></div>
+  <p class="tiny">Sitios y ritmos por energía de Invokers Companion (invokerscompanion.app/farming): son medias y cada partida varía. Ordenado de más a menos energía necesaria.</p>
+ </div>
+</section>
+
+<style>
 #inv{background:var(--panel);border-top:1px solid var(--line);padding:28px 0}
 .invg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .invg h3{font-size:18px;margin-bottom:6px}
@@ -130,7 +148,7 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 
   <div class="card" style="margin-top:24px">
    <h3 style="font-size:20px">Coste del nodo principal</h3>
-   <p class="tiny">El nodo principal es el que vuelve morada la estrella. Su coste suelto no está publicado: míralo en el juego al tocar el nodo y apúntalo aquí una vez (Esencia Astral y Esencia de elemento). Se usa cuando eliges «Solo el nodo principal».</p>
+   <p class="tiny">El nodo principal es el que vuelve morada la estrella. Su coste suelto no está publicado: viene ya relleno con lo visto en el juego. Los de legendario son provisionales: cámbialos cuando los veas. Se usa cuando eliges «Solo el nodo principal». <button type="button" id="mcReset" style="min-height:32px;padding:0 10px;font-size:13px">Restaurar valores</button></p>
    <div class="refg" id="mcT"></div>
   </div>
   <details>
@@ -159,6 +177,8 @@ const XP50=1618300,XP60=3814300;
 // coste de UN pollo de cada estrella hecho desde comunes 1★: [comunes, XP, oro]
 const FOOD=[0,[1,0,0],[2,8000,250],[6,66000,3250],[24,418000,28000],[120,2532800,170000]];
 const POT=[['pot_s','Poción pequeña',100],['pot_m','Poción mediana',1000],['pot_n','Poción normal',20000],['pot_l','Poción grande',150000]];
+// coste del nodo principal por estrella [astral, elemento]; legendario provisional
+const MC0={cr:[[2,5],[3,5],[2,5],[3,5],[2,5],[3,5]],ep:[[5,10],[5,10],[4,10],[5,10],[4,6],[35,10]],le:[[10,15],[15,20],[10,15],[15,20],[35,10],[50,15]]};
 const GRP={com:'cr',unc:'cr',rar:'cr',epi:'ep',leg:'le'},GRN={cr:'Común a Raro',ep:'Épico',le:'Legendario'};
 const xpHave=()=>POT.reduce((a,p)=>a+(+S.inv[p[0]]||0)*p[2],0);
 const haveOf=k=>k==='xp'?xpHave():(+S.inv[k]||0);
@@ -189,7 +209,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.chars))S=SAMPLE();
 S.inv=S.inv||{};
-const fix=()=>{S.inv=S.inv||{};delete S.inv.xp;S.mc=S.mc||{};['cr','ep','le'].forEach(g=>{if(!Array.isArray(S.mc[g]))S.mc[g]=[0,1,2,3,4,5].map(()=>[0,0])});S.chars.forEach(c=>{c.last=c.last||'all';c.inc=Object.assign({main:true,run:true,cre:true,spk:true},c.inc||{})})};
+const fix=()=>{S.inv=S.inv||{};delete S.inv.xp;S.mc=S.mc||{};['cr','ep','le'].forEach(g=>{if(!Array.isArray(S.mc[g])||!S.mc[g].some(m=>+m[0]||+m[1]))S.mc[g]=MC0[g].map(m=>[...m])});S.chars.forEach(c=>{c.last=c.last||'all';c.inc=Object.assign({main:true,run:true,cre:true,spk:true},c.inc||{})})};
 fix();
 if(S.pollos==null)S.pollos=true;
 
@@ -289,24 +309,64 @@ function renderChars(){
 }
 function renderPlans(){}
 
+/* ---------- farmeo ---------- */
+const RATE=[0.72,0.77,0.19];
+const RCH={Beastbloods:[12,'1–10'],Cambion:[2,'1–10'],Eldrin:[1,'8'],Freeborn:[7,'1–10'],Ironbands:[5,'1–10'],Lightseekers:[4,'1–10'],Magi:[8,'1–10'],Nocturna:[6,'1, 3–5 y 8'],Stonehearts:[3,'10']};
+const CBOSS={'Cuerpo a cuerpo':'Yskara','Ataque a distancia':'Koltmos','Apoyo':'Galvos','Tanque':'Hyxxis'};
+function src(k){
+ const p=k.split('_'),t=+p[p.length-1];
+ if(p[0]==='ast')return['Omnissi Astral · Normal fase '+(t?20:3),RATE[t]];
+ if(p[0]==='ele')return[`Omnissi de ${p[1]} · Normal fase ${t?20:3}`,RATE[t]];
+ if(p[0]==='cre')return[`${CBOSS[p[1]]} · fase ${t?20:3}`,RATE[t]];
+ if(p[0]==='run'){const c=RCH[p[1]];if(t===1)return[`Farmea Ancient en campaña cap. ${c[0]} Normal (fases ${c[1]}) y cambia 10→1 en el comerciante: sale más barato que Insane`,0.032];return t?[`Campaña cap. ${c[0]} Insane, fases ${c[1]}`,0.011]:[`Campaña cap. ${c[0]} Normal, fases ${c[1]}`,0.32]}
+ if(k==='spark')return['Pentiax · Normal fase 20 (≈240 por partida)',12];
+ if(k==='xp')return['Pociones de XP: campaña y recompensas de eventos',0];
+ if(k==='eco_1')return['Campaña cap. 2 Normal, fases 1–10',0.01];
+ if(k==='eco_2')return['Campaña cap. 1 Hard, fases 1–10',0.0035];
+ if(k==='eco_4')return['Recompensa del piso 60 de cada Spire',0];
+ if(k==='eco_5')return['Solo packs de la tienda: mejor hacerlos con pollos',0];
+ if(k==='eco_3')return['Mejor hacerlos con pollos',0];
+ if(k==='com1')return['Comunes 1★ que te vayan saliendo: guárdalos todos',0];
+ if(k==='gold')return['Oro: no hay un sitio óptimo publicado; sale de casi todo',0];
+ return['',0];
+}
+function renderFarm(miss){
+ const it=Object.entries(miss).filter(([,v])=>v>0).map(([k,v])=>{const[w,r]=src(k);return{k,v,w,r,e:r?Math.ceil(v/r):0}}).sort((a,b)=>b.e-a.e||(b.r?1:0)-(a.r?1:0));
+ const tE=it.reduce((a,x)=>a+x.e,0);
+ let h=it.map(x=>`<div class="fi"><h3>${esc(MI[x.k].n)}</h3><p>Faltan <span class="w">${fmt(x.v)}</span></p><p>${esc(x.w)}</p>${x.e?`<p class="e">≈ ${fmt(x.e)} de energía</p>`:''}</div>`).join('');
+ // recomendaciones generales: siempre, aunque no falte nada
+ const els=[...new Set(S.chars.map(c=>c.el))],cls=[...new Set(S.chars.map(c=>c.cl))],fas=[...new Set(S.chars.map(c=>c.fa))];
+ const gen=[];
+ if(!miss.ast_0&&!miss.ast_1&&!miss.ast_2)gen.push(['Esencia Astral','La gastan todos los nodos de despertar de cualquier invocador: nunca sobra.','Omnissi Astral · Normal fase 20 (Refined y Pure) o fase 3 (Raw)']);
+ if(!miss.spark)gen.push(['Titan Spark','Se va en bloque en las estrellas 2, 4 y 6 de despertar y en los torneos de Titan Power Up de los chases.','Pentiax · Normal fase 20']);
+ gen.push(['Pollos y pociones de XP','Cada ascensión los pide y los torneos de Power Up del chase dan puntos por subir: guarda comunes 1★ y pociones para esos días.','Campaña; ecos 1★ en cap. 2 Normal, 2★ en cap. 1 Hard']);
+ if(els.length&&!els.some(e=>[0,1,2].some(t=>miss[`ele_${e}_${t}`])))gen.push(['Esencias de '+els.join(', '),'Son los elementos de tu lista: ten reserva para el siguiente.',els.map(e=>'Omnissi de '+e).join(' · ')+' · fase 20']);
+ if(cls.length&&!cls.some(c=>[0,1,2].some(t=>miss[`cre_${c}_${t}`])))gen.push(['Blasones de '+cls.join(', ').toLowerCase(),'Las clases de tu lista.',cls.map(c=>CBOSS[c]).join(' · ')+' · fase 20']);
+ if(fas.length&&!fas.some(f=>[0,1,2].some(t=>miss[`run_${f}_${t}`])))gen.push(['Runas '+fas.join(', '),'Las facciones de tu lista.',fas.map(f=>`cap. ${RCH[f][0]}`).join(' · ')+' de campaña']);
+ h+=gen.map(g=>`<div class="fi gen"><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><p class="w">${esc(g[2])}</p></div>`).join('');
+ $('farmL').innerHTML=h;
+ $('farmTot').textContent=it.length?`${it.length} cosas que te faltan · ≈ ${fmt(tE)} de energía en total`:(S.chars.some(c=>c.on)?'Con tu lista no te falta nada: esto es para ir guardando.':'No hay nada en la lista: esto es lo que siempre conviene tener.');
+}
+
 /* ---------- resultados ---------- */
 function renderRes(){
  const tot=totals(),only=$('onlyMiss').checked,px={xp:0,gold:0,com1:0},pol={};
  if(S.pollos)for(let s=1;s<=5;s++){const m=Math.max(0,(tot['eco_'+s]||0)-haveOf('eco_'+s));if(m){pol['eco_'+s]=m;px.com1+=m*FOOD[s][0];px.xp+=m*FOOD[s][1];px.gold+=m*FOOD[s][2]}}
  for(const k in px)if(px[k])tot[k]=(tot[k]||0)+px[k];
  const aft=withConv(tot);
- let rows='',miss=0,missC=0,g='';
+ let rows='',miss=0,missC=0,g='';const mo={};
  const rowGroup=m=>{if(m.g===g)return'';g=m.g;return`<tr><th colspan="5" style="text-align:left;color:var(--ink);padding-top:12px">${g}</th></tr>`};
  MATS.forEach(m=>{
   const nd=tot[m.k]||0;if(!nd)return;
   const have=haveOf(m.k);let f=Math.max(0,nd-have),fc=m.f!=null?aft[m.k]:f;
   if(pol[m.k]){if(!only){rows+=rowGroup(m);rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="okc">${fmt(f)} con pollos</td><td>—</td></tr>`}return}
-  if(f>0)miss++;if(fc>0)missC++;
+  if(f>0)miss++;if(fc>0)missC++;if(fc>0)mo[m.k]=fc;
   if(only&&!f)return;
   rows+=rowGroup(m);
   rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="${f?'miss':'okc'}">${f?fmt(f):'✓'}</td><td class="${fc?'miss':'okc'}">${m.f!=null?(fc?fmt(fc):'✓'):'—'}</td></tr>`;
  });
  $('resT').innerHTML=rows?`<thead><tr><th>Material</th><th>Necesitas</th><th>Tienes</th><th>Faltan</th><th>Tras convertir</th></tr></thead><tbody>${rows}</tbody>`:'<tr><td>No hay nada que calcular: añade invocadores o marca «Sumar».</td></tr>';
+ renderFarm(mo);
  const xm=Math.max(0,(tot.xp||0)-xpHave());
  $('xpNote').textContent=(xm?`XP que falta: ${fmt(xm)} ≈ ${fmt(Math.ceil(xm/150000))} pociones grandes (o ${fmt(Math.ceil(xm/20000))} normales).`:'')+(px.com1?` Preparar los pollos cuesta ${fmt(px.com1)} comunes, ${fmt(px.xp)} de XP y ${fmt(px.gold)} de oro, ya sumados arriba.`:'');
  const act=S.chars.filter(c=>c.on).length;
@@ -396,6 +456,7 @@ function renderMc(){
  $('mcT').innerHTML=['cr','ep','le'].map(g=>`<div class="scroll"><table class="num"><thead><tr><th>${GRN[g]}</th><th>Astral</th><th>Elemento</th></tr></thead><tbody>${S.mc[g].map((m,i)=>`<tr><td>${i+1}★ <span class="tiny">${TE[Math.floor(i/2)]}</span></td>${[0,1].map(j=>`<td><input type="number" min="0" data-mc="${g},${i},${j}" value="${+m[j]||''}" placeholder="?" style="width:80px;min-height:36px;text-align:right" aria-label="${GRN[g]} ${i+1} estrella ${j?'elemento':'astral'}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
 }
 $('mcT').addEventListener('input',e=>{const d=e.target.dataset.mc;if(!d)return;const[g,i,j]=d.split(',');S.mc[g][+i][+j]=Math.max(0,+e.target.value||0);S.chars.forEach(charSummary);renderRes();touched()});
+$('mcReset').onclick=()=>{S.mc=null;fix();renderMc();S.chars.forEach(charSummary);renderRes();touched()};
 const _all=all;all=()=>{_all();renderMc()};
 all();
 
