@@ -33,7 +33,8 @@ button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--l
 button:hover{background:var(--sf)}
 button.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}button.pri:hover{opacity:.88}
 :focus-visible{outline:2px solid var(--awk);outline-offset:2px}
-.i{width:20px;height:20px;fill:none;flex:none;vertical-align:middle}.i.big{width:24px;height:24px}.i.xl{width:30px;height:30px}
+.i{width:20px;height:20px;fill:none;flex:none;vertical-align:middle}
+img.png{object-fit:contain;fill:initial}.i.big{width:24px;height:24px}.i.xl{width:30px;height:30px}
 .tiny{font-size:14px;color:var(--mute)}.scroll{overflow-x:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .miss{color:var(--bad);font-weight:700}.okc{color:var(--ok);font-weight:700}
@@ -394,7 +395,10 @@ function ico(k){
  if(p[0]==='cre')return[CLI[p[1]],'var(--c-crest)'];
  return['i-gem','var(--mute)'];
 }
-const svg=(id,col,cls='i')=>`<svg class="${cls}"${col?` style="color:${col}"`:''} aria-hidden="true"><use href="#${id}"/></svg>`;
+// iconos PNG opcionales: si existe img/<archivo>.png se usa en lugar del de línea
+const IMG={'e-fuego':'fuego','e-agua':'agua','e-tierra':'tierra','e-viento':'viento','e-luz':'luz','e-tinieblas':'tinieblas','c-tank':'tanque','c-melee':'cuerpo-a-cuerpo','c-ranged':'ataque-a-distancia','c-sup':'apoyo','i-astral':'esencia-astral','i-gem':'esencia','i-rune':'runa','i-crest':'blason','i-spark':'titan-spark','i-coin':'oro','i-potion':'pocion','i-echo':'eco','i-chick':'comun','i-flag':'faccion'};
+const IMGOK={};
+const svg=(id,col,cls='i')=>IMGOK[id]?`<img class="${cls} png" src="img/${IMG[id]}.png" alt="" loading="lazy">`:`<svg class="${cls}"${col?` style="color:${col}"`:''} aria-hidden="true"><use href="#${id}"/></svg>`;
 const pips=m=>m.t!=null?`<span class="pips">${'◆'.repeat(m.t+1)}</span>`:'';
 
 /* ---------- estado ---------- */
@@ -795,6 +799,7 @@ $('ref').innerHTML=
  [['Despertar de común a raro',CR],['Despertar de épico',EP],['Despertar de legendario',LE]].map(([t,T])=>refT(t,['Estrella','Runas','Elemento','Astral','Blasones','Spark'],T.map((r,i)=>[i+1+'★',...r.map(v=>v||'—')]))).join('');
 
 all();
+{let t;for(const[id,f]of Object.entries(IMG)){const im=new Image();im.onload=()=>{IMGOK[id]=true;clearTimeout(t);t=setTimeout(()=>{all();const nm=document.querySelector('#days');if(nm)renderFarm(lastMiss)},120)};im.src='img/'+f+'.png'}}
 
 /* ---------- copia en la nube (solo dentro de Claude) ---------- */
 (async()=>{
