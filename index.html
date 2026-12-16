@@ -4,227 +4,417 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificador de recursos Invokers</title>
-<meta name="claude:search" content="Calculadora de recursos para subir personajes de Invokers: Titan Legacy: ascensión, despertar por nodos, esencias, runas, blasones, Titan Spark, oro, ecos y pociones de experiencia, y recomienda qué farmear. Añades invocadores con su estrella actual y objetivo, apuntas tu inventario y ves lo que falta. Exporta e importa los datos en JSON. Estilo oscuro de fantasía con estrellas doradas y moradas.">
+<meta name="claude:search" content="Panel para planificar subidas en Invokers: Titan Legacy. Añades invocadores, marcas con estrellas doradas y moradas la ascensión y el despertar que tienen y los que quieres, apuntas tu inventario y ves con barras lo que falta y qué farmear cada día según el calendario de Omnissi. Estilo oscuro de fantasía con constelaciones e iconos de elemento y clase; exporta e importa en JSON.">
+<meta name="theme-color" content="#140e1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f6b92f' d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-6.1 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ecebf2,#15121d);--panel:light-dark(#fff,#1f1a2b);--ink:light-dark(#1b1630,#ece8f6);--mute:light-dark(#5d5772,#a69fba);--line:light-dark(#d8d4e4,#362e47);--gold:light-dark(#b07a00,#f2b705);--awk:light-dark(#6a1fe0,#b388ff);--bad:light-dark(#c2185b,#ff6fa3);--ok:light-dark(#2e7d32,#7bd88f);--band:#1b1630}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#140e1f;--p1:#1e1630;--p2:#2a2040;--deep:#110b1a;--line:#3a2e55;--ink:#f2edfb;--mute:#a99fc4;--soft:#d4cae9;--gold:#f6b92f;--awk:#b08cff;--bad:#ff6b8b;--ok:#5fd38d;--fuego:#ff6a3d;--agua:#3fa7ff;--tierra:#d39a52;--viento:#58dcae;--luz:#ffe27a;--tinieblas:#c46bff;--r-com:#a3a9b5;--r-unc:#4cc46a;--r-rar:#3f8cff;--r-epi:#a35cff;--r-leg:#ffae2b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
+html{scroll-padding-top:16px}@media(min-width:900px){html{scroll-padding-top:64px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0;font-weight:700}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
-input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;width:100%}
-button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
-button.pri{background:var(--awk);border-color:var(--awk);color:#fff}
+input,select,textarea{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;width:100%}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a99fc4' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{border-color:var(--awk)}button.pri{background:var(--gold);border-color:var(--gold);color:#1a1226}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{font-size:13px;color:var(--mute);font-weight:600}
-.num{font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;fill:currentColor;flex:none;vertical-align:middle}.i.big{width:28px;height:28px}.i.xl{width:34px;height:34px}
+.tiny{font-size:13px;color:var(--mute)}.num{font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.miss{color:var(--bad);font-weight:800}.okc{color:var(--ok);font-weight:800}
+.pips{font-size:9px;letter-spacing:1px;color:var(--mute);margin-left:5px;vertical-align:2px}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--soft);cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{position:relative;width:42px;height:24px;border-radius:12px;background:#3a2e55;flex:none;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+i{background:var(--ok)}.sw input:checked+i::after{transform:translateX(18px)}.sw input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-6.1 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></symbol>
+<symbol id="e-fuego" viewBox="0 0 24 24"><path d="M12 2c.6 3.2 3 4.6 4.6 7.2 1.3 2.1 1.6 4.4.6 6.6A5.6 5.6 0 0 1 12 22a5.6 5.6 0 0 1-5.2-3.4c-1-2.4-.3-5.1 1.4-7 .2 1.6 1 2.6 2.2 3.1-.6-2.6-.2-5.4 1.6-8.1z"/></symbol>
+<symbol id="e-agua" viewBox="0 0 24 24"><path d="M12 2.5c-3.2 4.6-6.2 8-6.2 11.7a6.2 6.2 0 0 0 12.4 0c0-3.7-3-7.1-6.2-11.7z"/></symbol>
+<symbol id="e-tierra" viewBox="0 0 24 24"><path d="M1.5 20.5L9 7.5l3.6 6.2 2.4-3.7 7.5 10.5z"/></symbol>
+<symbol id="e-viento" viewBox="0 0 24 24"><path d="M3 9h10.5a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="e-luz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="e-tinieblas" viewBox="0 0 24 24"><path d="M14.5 2.5a9.5 9.5 0 1 0 7 15.6A8 8 0 0 1 14.5 2.5z"/></symbol>
+<symbol id="c-tank" viewBox="0 0 24 24"><path d="M12 2l8.5 3.2v6.3c0 5.2-3.6 9.3-8.5 10.9-4.9-1.6-8.5-5.7-8.5-10.9V5.2z"/></symbol>
+<symbol id="c-melee" viewBox="0 0 24 24"><path d="M20.5 2.5l-.6 4.2L9.6 17l-2.6-2.6L17.3 4.1z"/><path d="M5.2 12.8l6 6M7.4 16.6l-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="c-ranged" viewBox="0 0 24 24"><path d="M21 3l-1.6 6.4-4.8-4.8z"/><path d="M3.5 20.5L17 7M3.5 20.5l.6-4.2M3.5 20.5l4.2-.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="c-sup" viewBox="0 0 24 24"><path d="M12 21s-8.5-5.3-8.5-11.4A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.8C20.5 15.7 12 21 12 21z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3h12l-2 4 2 4H7v11z"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6" fill="none" stroke="#140e1f" stroke-width="1.6" stroke-opacity=".45"/></symbol>
+<symbol id="i-potion" viewBox="0 0 24 24"><path d="M9 2.5h6v1.8h-1.1v4.4l5.2 8.6a3 3 0 0 1-2.6 4.5H7.5a3 3 0 0 1-2.6-4.5l5.2-8.6V4.3H9z"/></symbol>
+<symbol id="i-echo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="10.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-opacity=".5"/></symbol>
+<symbol id="i-chick" viewBox="0 0 24 24"><circle cx="13.5" cy="14.5" r="7"/><circle cx="8.5" cy="7.5" r="4.2"/><path d="M3 7.3l2.4-1v2z"/><circle cx="8" cy="7" r=".9" fill="#140e1f"/></symbol>
+<symbol id="i-astral" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><ellipse cx="12" cy="12" rx="10.5" ry="4" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-25 12 12)"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 2l7.5 5v10L12 22l-7.5-5V7z"/><path d="M12 2v20M4.5 7L12 12l7.5-5" fill="none" stroke="#140e1f" stroke-width="1.2" stroke-opacity=".5"/></symbol>
+<symbol id="i-rune" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="4.5"/><path d="M10 7v10M10 9.5l4-2.5M10 13l4 3" fill="none" stroke="#140e1f" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="i-crest" viewBox="0 0 24 24"><path d="M5 3h14v12.5L12 21l-7-5.5z"/><path d="M12 7l1.3 2.7 3 .4-2.2 2 .6 3L12 13.7l-2.7 1.4.6-3-2.2-2 3-.4z" fill="#140e1f" fill-opacity=".55"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2L4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20c.4-3.8 3.3-6 7-6s6.6 2.2 7 6z"/><circle cx="17" cy="9" r="2.8" opacity=".6"/><path d="M15.5 14.3c3 .1 5.6 1.9 6.1 5.2h-4.3z" opacity=".6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 2.5l10.5 18.5H1.5z"/><path d="M12 9v5.5M12 17.4v.2" stroke="#140e1f" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5v-.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 8.5l5-5 5 5M4 20.5h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
 
 <style>
-header{background:var(--band);color:#f4f0ff;padding:28px 0 22px}
-header h1{font-size:clamp(28px,5vw,46px);font-weight:800}
-header p{color:#c9c0e3;margin:8px 0 0;max-width:70ch}
-.stars{color:#f2b705;letter-spacing:2px}.stars i{color:#b388ff;font-style:normal}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
-.kpi{background:#2a2340;border-radius:12px;padding:12px 14px}
-.kpi b{display:block;font-size:28px;font-family:Figtree;font-weight:800}
-.kpi span{font-size:13px;color:#c9c0e3}
-.kpi.bad b{color:#ff6fa3}.kpi.ok b{color:#7bd88f}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}
-.bar label{font-size:13px;color:#c9c0e3;display:grid;gap:4px}
-.bar select{background:#2a2340;border-color:#4a3f66;color:#fff;min-width:200px}
+.hero{position:relative;background:#1b1230;border-bottom:1px solid var(--line);overflow:hidden}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 32px;align-items:center;padding-block:38px 32px}
+.hero h1{font-size:clamp(34px,6vw,54px);font-weight:900}
+.hero p{color:var(--soft);margin:12px 0 0;max-width:56ch;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-top:22px;max-width:780px}
+.kpi{display:flex;align-items:center;gap:12px;background:rgba(17,11,26,.8);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.kpi b{display:block;font-size:22px;font-weight:800;line-height:1.15}.kpi span{font-size:13px;color:var(--mute)}
+.ring{position:relative;width:216px;height:216px}
+.rg{width:100%;height:100%;display:block}
+.rg-b{fill:rgba(17,11,26,.85);stroke:#33284d;stroke-width:12}
+.rg-f{fill:none;stroke:var(--gold);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .6s}
+.rg-t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 52px}
+.rg-t b{font-size:38px;font-weight:800;line-height:1}.rg-t span{font-size:12px;color:var(--mute);line-height:1.25;margin-top:6px}
+@media(max-width:700px){.hero-in{grid-template-columns:minmax(0,1fr);padding-block:28px 26px}.ring{width:176px;height:176px;justify-self:center}.rg-t{padding:0 42px}.rg-t b{font-size:30px}}
 </style>
-<header>
- <div class="wrap">
-  <div class="stars">★★★★★<i>★</i></div>
-  <h1>Planificador de recursos</h1>
-  <p>Invokers: Titan Legacy · añade los invocadores que quieres subir para el próximo chase, elige hasta qué estrella de ascensión y de despertar, apunta lo que tienes y mira lo que te falta.</p>
-  <div class="kpis" id="kpis"></div>
+<header class="hero">
+ <svg class="sky" viewBox="0 0 1200 340" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><ellipse cx="1000" cy="160" rx="280" ry="96" fill="none" stroke="#b08cff" stroke-opacity=".12" transform="rotate(-12 1000 160)"/><ellipse cx="1000" cy="160" rx="370" ry="134" fill="none" stroke="#f6b92f" stroke-opacity=".07" transform="rotate(-12 1000 160)"/><circle cx="543" cy="190" r="1.2" fill="#fff" opacity="0.40"/><circle cx="1026" cy="65" r="1.5" fill="#fff" opacity="0.41"/><circle cx="737" cy="63" r="1.2" fill="#fff" opacity="0.32"/><circle cx="109" cy="275" r="1.9" fill="#fff" opacity="0.50"/><circle cx="715" cy="135" r="1.2" fill="#fff" opacity="0.51"/><circle cx="739" cy="54" r="0.6" fill="#fff" opacity="0.61"/><circle cx="76" cy="12" r="0.8" fill="#fff" opacity="0.48"/><circle cx="934" cy="111" r="1.5" fill="#fff" opacity="0.61"/><circle cx="623" cy="218" r="1.2" fill="#fff" opacity="0.15"/><circle cx="102" cy="223" r="1.2" fill="#fff" opacity="0.70"/><circle cx="1195" cy="286" r="1.9" fill="#fff" opacity="0.29"/><circle cx="910" cy="174" r="0.6" fill="#fff" opacity="0.19"/><circle cx="920" cy="136" r="1" fill="#fff" opacity="0.36"/><circle cx="1150" cy="288" r="0.6" fill="#fff" opacity="0.27"/><circle cx="1112" cy="18" r="1.2" fill="#fff" opacity="0.69"/><circle cx="477" cy="25" r="1.9" fill="#fff" opacity="0.26"/><circle cx="810" cy="115" r="1" fill="#fff" opacity="0.33"/><circle cx="1157" cy="258" r="0.6" fill="#fff" opacity="0.22"/><circle cx="848" cy="4" r="1.2" fill="#fff" opacity="0.59"/><circle cx="213" cy="190" r="1.2" fill="#fff" opacity="0.43"/><circle cx="1182" cy="262" r="1.2" fill="#fff" opacity="0.50"/><circle cx="140" cy="143" r="0.8" fill="#fff" opacity="0.15"/><circle cx="1037" cy="331" r="1.5" fill="#fff" opacity="0.32"/><circle cx="1062" cy="72" r="1.2" fill="#fff" opacity="0.70"/><circle cx="722" cy="196" r="0.6" fill="#fff" opacity="0.69"/><circle cx="256" cy="88" r="1.5" fill="#fff" opacity="0.33"/><circle cx="356" cy="25" r="0.6" fill="#fff" opacity="0.26"/><circle cx="764" cy="5" r="1" fill="#fff" opacity="0.35"/><circle cx="544" cy="326" r="1.2" fill="#fff" opacity="0.61"/><circle cx="163" cy="131" r="1.9" fill="#fff" opacity="0.23"/><circle cx="1090" cy="278" r="0.8" fill="#fff" opacity="0.55"/><circle cx="190" cy="214" r="1.5" fill="#fff" opacity="0.26"/><circle cx="1140" cy="300" r="1.5" fill="#fff" opacity="0.19"/><circle cx="57" cy="37" r="1.5" fill="#fff" opacity="0.68"/><circle cx="286" cy="240" r="1" fill="#fff" opacity="0.38"/><circle cx="1086" cy="167" r="1.5" fill="#fff" opacity="0.25"/><circle cx="864" cy="23" r="0.8" fill="#fff" opacity="0.41"/><circle cx="784" cy="209" r="0.6" fill="#fff" opacity="0.30"/><circle cx="1101" cy="69" r="0.6" fill="#fff" opacity="0.19"/><circle cx="494" cy="85" r="0.6" fill="#fff" opacity="0.25"/><circle cx="443" cy="195" r="0.8" fill="#fff" opacity="0.20"/><circle cx="166" cy="153" r="1" fill="#fff" opacity="0.51"/><circle cx="829" cy="199" r="0.8" fill="#fff" opacity="0.47"/><circle cx="1108" cy="161" r="1" fill="#fff" opacity="0.54"/><circle cx="1155" cy="7" r="1.9" fill="#fff" opacity="0.19"/><circle cx="81" cy="106" r="0.8" fill="#fff" opacity="0.70"/><circle cx="90" cy="186" r="1.9" fill="#fff" opacity="0.17"/><circle cx="1123" cy="251" r="0.8" fill="#fff" opacity="0.59"/><circle cx="1098" cy="120" r="1.9" fill="#fff" opacity="0.41"/><circle cx="93" cy="291" r="0.6" fill="#fff" opacity="0.62"/><circle cx="687" cy="212" r="1.2" fill="#fff" opacity="0.36"/><circle cx="15" cy="25" r="0.6" fill="#fff" opacity="0.50"/><circle cx="1192" cy="299" r="1.9" fill="#fff" opacity="0.33"/><circle cx="1121" cy="236" r="1.2" fill="#fff" opacity="0.39"/><circle cx="1006" cy="28" r="1.5" fill="#fff" opacity="0.17"/><circle cx="722" cy="164" r="0.8" fill="#fff" opacity="0.68"/><circle cx="135" cy="265" r="1.9" fill="#fff" opacity="0.66"/><circle cx="307" cy="4" r="1" fill="#fff" opacity="0.23"/><circle cx="734" cy="176" r="1" fill="#fff" opacity="0.51"/><circle cx="530" cy="303" r="1" fill="#fff" opacity="0.37"/><circle cx="301" cy="216" r="0.8" fill="#fff" opacity="0.63"/><circle cx="461" cy="198" r="1" fill="#fff" opacity="0.27"/><circle cx="161" cy="119" r="0.6" fill="#fff" opacity="0.54"/><circle cx="1140" cy="94" r="0.8" fill="#fff" opacity="0.21"/><circle cx="566" cy="315" r="1.2" fill="#fff" opacity="0.36"/><circle cx="624" cy="229" r="1.9" fill="#fff" opacity="0.61"/><circle cx="1178" cy="154" r="0.6" fill="#fff" opacity="0.61"/><circle cx="334" cy="207" r="1.9" fill="#fff" opacity="0.54"/><circle cx="685" cy="105" r="1.5" fill="#fff" opacity="0.16"/><circle cx="163" cy="155" r="0.6" fill="#fff" opacity="0.57"/><circle cx="320" cy="265" r="0.6" fill="#fff" opacity="0.69"/><circle cx="138" cy="37" r="1.5" fill="#fff" opacity="0.51"/><circle cx="969" cy="326" r="1.9" fill="#fff" opacity="0.26"/><circle cx="989" cy="87" r="1.9" fill="#fff" opacity="0.16"/><circle cx="567" cy="243" r="0.8" fill="#fff" opacity="0.27"/><circle cx="934" cy="183" r="1.5" fill="#fff" opacity="0.43"/><circle cx="1196" cy="54" r="1.9" fill="#fff" opacity="0.65"/><circle cx="105" cy="317" r="1.9" fill="#fff" opacity="0.36"/><circle cx="541" cy="67" r="0.6" fill="#fff" opacity="0.36"/><circle cx="683" cy="299" r="1" fill="#fff" opacity="0.41"/><circle cx="782" cy="70" r="1.9" fill="#fff" opacity="0.63"/><circle cx="958" cy="314" r="0.6" fill="#fff" opacity="0.27"/><circle cx="1080" cy="333" r="1" fill="#fff" opacity="0.45"/><circle cx="949" cy="109" r="1.9" fill="#fff" opacity="0.62"/><circle cx="418" cy="28" r="1.2" fill="#fff" opacity="0.34"/><circle cx="506" cy="94" r="0.6" fill="#fff" opacity="0.27"/><circle cx="1041" cy="146" r="0.6" fill="#fff" opacity="0.25"/><circle cx="402" cy="268" r="0.8" fill="#fff" opacity="0.41"/><circle cx="1200" cy="306" r="1.5" fill="#fff" opacity="0.61"/><circle cx="827" cy="322" r="1.2" fill="#fff" opacity="0.47"/></svg>
+ <div class="wrap hero-in">
+  <div>
+   <h1>Planificador de recursos</h1>
+   <p>Invokers: Titan Legacy. Marca a quién quieres subir y hasta qué estrella, apunta lo que tienes y mira lo que falta y qué farmear hoy.</p>
+   <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="ring"><svg viewBox="0 0 200 200" class="rg" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="#d8c8ff" stroke-opacity=".18" stroke-dasharray="2 6"/><path d="M22.1 55.0 L66.3 16.6 L130.8 15.4 L179.5 57.7 L168.9 157.9 L92.2 189.7 L22.1 145.0" fill="none" stroke="#d8c8ff" stroke-opacity=".3" stroke-dasharray="2 4"/><circle cx="22.1" cy="55.0" r="6.7" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(22.1 55.0) scale(0.48)"/><circle cx="66.3" cy="16.6" r="8.7" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(66.3 16.6) scale(0.62)"/><circle cx="130.8" cy="15.4" r="7.0" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(130.8 15.4) scale(0.5)"/><circle cx="179.5" cy="57.7" r="5.9" fill="#f6b92f" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#f6b92f" transform="translate(179.5 57.7) scale(0.42)"/><circle cx="168.9" cy="157.9" r="7.7" fill="#b08cff" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#b08cff" transform="translate(168.9 157.9) scale(0.55)"/><circle cx="92.2" cy="189.7" r="5.9" fill="#b08cff" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#b08cff" transform="translate(92.2 189.7) scale(0.42)"/><circle cx="22.1" cy="145.0" r="7.0" fill="#b08cff" opacity=".18"/><path d="M0-14C1.4-4 4-1.4 14 0 4 1.4 1.4 4 0 14-1.4 4-4 1.4-14 0-4-1.4-1.4-4 0-14z" fill="#b08cff" transform="translate(22.1 145.0) scale(0.5)"/><circle cx="100" cy="100" r="68" class="rg-b"/><circle cx="100" cy="100" r="68" class="rg-f" id="rgF" stroke-dasharray="0 999" transform="rotate(-90 100 100)" style="opacity:0"/></svg><div class="rg-t" id="ring"></div></div>
  </div>
 </header>
 
 <style>
-main{padding:24px 0 40px}
-.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
-.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.sec-h h2{font-size:26px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-.card.off{opacity:.55}
-.ch-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-.ch-top input.nm{font-family:Cinzel,serif;font-weight:800;font-size:19px;border:0;background:transparent;padding:4px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
-.grid label,.rng label{font-size:13px;color:var(--mute);display:grid;gap:3px}
-.rng{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
-.rng fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.rng legend{font-size:13px;font-weight:700;padding:0 4px}
-.rng .a legend{color:var(--gold)}.rng .w legend{color:var(--awk)}
-.chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
-.chk label{display:flex;gap:6px;align-items:center;min-height:32px}
-.chk input{width:20px;min-height:20px}
-.sum{margin-top:10px;font-size:14px;color:var(--mute)}
-.sum b{color:var(--ink)}
-.warn{color:var(--bad);font-size:14px;margin-top:6px}
-.tiny{font-size:13px;color:var(--mute)}
-.miss{color:var(--bad);font-weight:800}.okc{color:var(--ok);font-weight:700}
-.res{position:sticky;top:12px}
-@media(max-width:980px){.res{position:static}}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-.xb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.xb button{min-height:32px;padding:0 10px;font-size:13px}
+.tabs{background:rgba(20,14,31,.95);border-bottom:1px solid var(--line);z-index:6}
+@media(min-width:900px){.tabs{position:sticky;top:0;backdrop-filter:blur(8px)}}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;min-height:48px;padding:0 12px;color:var(--mute);text-decoration:none;font-weight:700;font-size:15px;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--ink);border-bottom-color:var(--gold)}
+.tabs .i{width:18px;height:18px}
+</style>
+<nav class="tabs" aria-label="Secciones"><div class="wrap">
+ <a href="#invocadores"><svg class="i" style="color:var(--gold)" aria-hidden="true"><use href="#i-star"/></svg>Invocadores</a>
+ <a href="#falta"><svg class="i" style="color:var(--bad)" aria-hidden="true"><use href="#i-alert"/></svg>Lo que falta</a>
+ <a href="#farmear"><svg class="i" style="color:var(--viento)" aria-hidden="true"><use href="#i-cal"/></svg>Qué farmear</a>
+ <a href="#inventario"><svg class="i" style="color:var(--awk)" aria-hidden="true"><use href="#i-box"/></svg>Inventario</a>
+ <a href="#datos"><svg class="i" style="color:var(--soft)" aria-hidden="true"><use href="#i-down"/></svg>Datos</a>
+</div></nav>
+
+<style>
+main{padding:30px 0 8px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sec-h h2{font-size:clamp(25px,3.4vw,32px)}
+.ch{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px;transition:opacity .2s}
+.ch.off{opacity:.5}
+.ch-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av n a" "av p p";gap:6px 14px;align-items:center}
+.av{grid-area:av;position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--deep);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--ec) 38%,var(--deep)),var(--deep) 72%);border:3px solid var(--rc)}
+.av .e{width:30px;height:30px;color:var(--ec)}
+.av .cb{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;background:var(--p2);border:2px solid var(--rc);display:grid;place-items:center}
+.av .cb .i{width:15px;height:15px}
+.nm{grid-area:n}.ch-a{grid-area:a;display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.nm{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:21px;border:1px solid transparent;background:transparent;padding:2px 6px;margin-left:-6px;min-height:38px}
+.nm:hover{border-color:var(--line)}.nm:focus{background:var(--deep)}
+.pills{grid-area:p;display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--p2);border:1px solid var(--line);border-radius:999px;padding-left:10px;min-height:38px}
+.pill .i{width:17px;height:17px}
+.pill select{border:0;background-color:transparent;min-height:36px;width:auto;field-sizing:content;padding:0 28px 0 2px;font-weight:700;font-size:16px}
+.pill.rar{border-color:var(--rc)}.pill.rar select{color:var(--rc)}
+.ib{width:44px;padding:0}
+@media(max-width:560px){.ch{padding:12px}.ch-h{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av n" "av a" "p p"}.ch-a{justify-content:flex-start}}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:16px;align-items:start}
+.tr{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:10px}
+.tr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 2px}
+.tr-h b{font-size:15px}.asc .tr-h b{color:var(--gold)}.awk .tr-h b{color:var(--awk)}
+.srow{display:grid;grid-template-columns:48px minmax(0,1fr) 30px;align-items:center;gap:6px}
+.srow>span{font-size:13px;color:var(--mute)}
+.srow output{font-weight:800;font-size:14px;text-align:right}
+.stars{display:flex;gap:2px}
+.st{width:30px;min-height:44px;padding:0;border:0;background:none;border-radius:8px;color:#3a2e55}
+.st:hover{border:0}
+.st .i{width:24px;height:24px;transition:transform .15s}.st:hover .i{transform:scale(1.18)}
+@media(min-width:480px){.st{width:34px}.st .i{width:27px;height:27px}}
+.asc .on{color:var(--gold)}.asc .have{color:#7d6328}.asc .tgt{color:var(--gold);filter:drop-shadow(0 0 5px rgba(246,185,47,.85))}
+.awk .on{color:var(--awk)}.awk .have{color:#5a468a}.awk .tgt{color:var(--awk);filter:drop-shadow(0 0 5px rgba(176,140,255,.9))}
+.st.lock{cursor:default;opacity:.55}
+.seg{display:flex;margin-top:8px;background:var(--p2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;font-size:13px;border:0;background:none;color:var(--mute);border-radius:9px;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--awk);color:#1a1226}
+.opts{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-top:14px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px}
+.tg{position:relative;cursor:pointer}.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg span{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.tg .i{width:16px;height:16px;opacity:.5}
+.tg input:checked+span{border-color:var(--awk);color:var(--ink);background:rgba(176,140,255,.14)}
+.tg input:checked+span .i{opacity:1}
+.tg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.xpb{display:grid;gap:4px}.xpb>label,.cp{font-size:13px;color:var(--mute)}
+.xpr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.xpr input{width:140px}
+.chip{min-height:38px;padding:0 11px;font-size:13px;border-radius:999px}
+.cp{display:grid;gap:4px}.cp input{width:76px}
+.warn{color:var(--bad);font-size:14px;margin-top:10px}.warn:empty{display:none}
+.need{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.nc{display:inline-flex;align-items:center;gap:5px;background:var(--deep);border:1px solid #2c2343;border-radius:999px;padding:3px 10px 3px 6px;font-size:14px}
+.nc .i{width:17px;height:17px}.nc small{color:var(--mute);font-size:12px}
+.empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:30px 16px;border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
+.empty p{margin:0}
 </style>
 <main class="wrap">
  <div class="cols">
-  <section>
-   <div class="sec-h"><h2>Invocadores</h2><div class="btns"><button class="pri" id="add">Añadir invocador</button></div></div>
-   <p class="tiny" id="sampleNote" hidden>Los dos invocadores de abajo son un ejemplo: cámbialos o bórralos.</p>
+  <section id="invocadores" aria-labelledby="h-inv">
+   <div class="sec-h"><h2 id="h-inv">Invocadores</h2><button class="pri" id="add" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Añadir invocador</button></div>
+   <p class="tiny" id="sampleNote" hidden>Los dos invocadores de abajo son un ejemplo: cámbialos o bórralos. Pulsa las estrellas para marcar lo que tiene y lo que quieres.</p>
    <div id="chars"></div>
   </section>
-  <section class="res">
-   <div class="sec-h"><h2>Lo que falta</h2><div class="btns"><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="usePol" style="width:20px;min-height:20px"> Cubrir ecos con pollos</label><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="useConv" style="width:20px;min-height:20px"> Contar conversiones 10→1</label><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="onlyMiss" style="width:20px;min-height:20px"> Solo faltantes</label></div></div>
-   <div class="card scroll"><table class="num" id="resT"></table></div>
-   <p class="tiny" id="xpNote"></p>
-   <p class="tiny" id="convNote">«Tras convertir» usa tus sobrantes del nivel inferior en el comerciante (10 → 1), sin tocar lo que ya necesitas de ese nivel.</p>
+
+<style>
+.res{position:static}
+@media(min-width:1001px){.res{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;scrollbar-width:thin}}
+.panel{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.tgls{display:flex;flex-wrap:wrap;gap:0 18px;margin:-4px 0 6px}
+.gh{display:flex;align-items:center;gap:8px;font-family:Figtree,system-ui,sans-serif;font-size:14px;color:var(--soft);font-weight:800;margin:16px 0 4px}
+.gh .i{width:18px;height:18px}
+.br{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:7px 0}
+.br+.br{border-top:1px solid #2a2140}
+.br-t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:15px;font-weight:600}
+.br-t b{font-size:14px;display:inline-flex;align-items:center;gap:4px}.br-t b .i{width:15px;height:15px}
+.bar{height:8px;background:#2a2140;border-radius:5px;overflow:hidden;margin:5px 0 3px}
+.bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
+.br.bad .br-t span{color:var(--ink)}
+.note{margin:10px 0 0;font-size:13px;color:var(--mute)}.note:empty{display:none}
+</style>
+  <section id="falta" class="res" aria-labelledby="h-falta">
+   <div class="sec-h"><h2 id="h-falta">Lo que falta</h2></div>
+   <div class="panel">
+    <div class="tgls">
+     <label class="sw"><input type="checkbox" id="usePol"><i></i>Cubrir ecos con pollos</label>
+     <label class="sw"><input type="checkbox" id="useConv"><i></i>Contar conversiones 10→1</label>
+     <label class="sw"><input type="checkbox" id="onlyMiss"><i></i>Solo lo que falta</label>
+    </div>
+    <div id="resL"></div>
+    <p class="note" id="xpNote"></p>
+    <p class="note" id="convNote" hidden>Con conversiones, tus sobrantes del nivel inferior se cambian 10 → 1 en el comerciante, sin tocar lo que ya necesitas de ese nivel.</p>
+   </div>
   </section>
  </div>
 </main>
 
 <style>
-#farm{padding:8px 0 32px}
-.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.fi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-left:5px solid var(--awk)}
-.fi.gen{border-left-color:var(--gold)}
-.fi h3{font-family:Figtree;font-size:17px;font-weight:800}
-.fi p{margin:4px 0 0;font-size:14px;color:var(--mute)}
-.fi .w{color:var(--ink);font-weight:600}
-.fi .e{font-size:13px;margin-top:6px}
+#farmear{padding:36px 0 40px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.days button{flex:1 0 76px;display:grid;justify-items:center;gap:3px;min-height:64px;padding:6px 8px;border-radius:14px;font-size:14px}
+.days button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1226}
+.days .dots{display:flex;gap:3px}
+.days .dots .i{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--deep)}
+.days small{font-size:11px;line-height:1;font-weight:700}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tip-i{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--deep);border:1px solid var(--line)}
+.tip.gen .tip-i{opacity:.7}
+.tip .k{font-size:13px;color:var(--mute);font-weight:700}
+.tip .m{font-family:Cinzel,Georgia,serif;font-size:19px;font-weight:700;margin:3px 0 6px;line-height:1.2}
+.tip p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.tip .w{color:var(--ink);font-weight:800}
+.tip .e{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--gold);font-weight:800}
+.tip .e .i{width:15px;height:15px}
 </style>
-<section id="farm">
+<section id="farmear" aria-labelledby="h-farm">
  <div class="wrap">
-  <div class="sec-h"><h2>Qué farmear</h2><span class="tiny" id="farmTot"></span></div>
-  <div class="fl" id="farmL"></div>
-  <p class="tiny">Sitios y ritmos por energía de Invokers Companion (invokerscompanion.app/farming): son medias y cada partida varía. Ordenado de más a menos energía necesaria.</p>
+  <div class="sec-h"><h2 id="h-farm">Qué farmear</h2><span class="tiny" id="farmTot"></span></div>
+  <div class="days" id="days" role="group" aria-label="Día de la semana"></div>
+  <div class="tips" id="farmL"></div>
+  <p class="tiny">Un consejo por recurso. Sitios y ritmos por energía de Invokers Companion: son medias y cada partida varía.</p>
  </div>
 </section>
 
 <style>
-#inv{background:var(--panel);border-top:1px solid var(--line);padding:28px 0}
-.invg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
-.invg h3{font-size:18px;margin-bottom:6px}
-.invg td{padding:4px}.invg td input{width:100%;min-width:64px;max-width:110px;min-height:36px;text-align:right;padding:4px 6px}.invg td:first-child{width:38%}
+#inventario{padding:36px 0 40px;background:#180f26;border-block:1px solid var(--line)}
+.ivg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.iv{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.iv h3{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:12px}
+.ivt{display:grid;grid-template-columns:minmax(118px,1fr) repeat(var(--n),minmax(50px,66px));gap:6px 8px;align-items:center}
+.ivt .hd{font-size:12px;color:var(--mute);text-align:center;font-weight:700;line-height:1.1}
+.ivt .hd .pips{display:block;margin:2px 0 0}
+.lb{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.2}
+.lb .ic{width:26px;display:grid;place-items:center;flex:none}
+.lb small{display:block}
+.ivt input{min-height:38px;text-align:right;padding:4px 8px}
+.xpt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);color:var(--soft)}
+.xpt b{font-size:24px;font-weight:800;color:#7fd4ff}
 </style>
-<section id="inv">
+<section id="inventario" aria-labelledby="h-invt">
  <div class="wrap">
-  <div class="sec-h"><h2>Tu inventario</h2><span class="tiny">Escribe lo que tienes. Se guarda en este navegador; exporta para pasarlo a otro dispositivo.</span></div>
-  <div class="invg" id="invg"></div>
+  <div class="sec-h"><h2 id="h-invt">Tu inventario</h2><span class="tiny">Escribe lo que tienes. Se guarda solo en este navegador; exporta para pasarlo a otro.</span></div>
+  <div class="ivg" id="ivg"></div>
  </div>
 </section>
 
 <style>
-#data{padding:28px 0 48px}
-#data textarea{min-height:140px;font-family:ui-monospace,monospace;font-size:13px;margin-top:10px}
-#msg{margin-top:8px;font-weight:600}
-details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.refg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+#datos{padding:36px 0 40px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+#ta{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:12px}
+#msg{margin-top:8px;font-weight:700}
+.mcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
+.mcg td input{width:72px;min-height:36px;text-align:right;padding:4px 8px}
+.mcg td,.mcg th{padding:4px 6px}
+details{margin-top:20px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.refg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.refg h3{font-family:Figtree,system-ui,sans-serif;font-size:15px;margin-bottom:6px}
+footer{padding:22px 0 40px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer a{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;background:#2c2146;border:1px solid var(--awk);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}
+.toast[hidden]{display:none}
+.toast button{min-height:40px}
 </style>
-<section id="data">
+<section id="datos" aria-labelledby="h-datos">
  <div class="wrap">
-  <div class="sec-h"><h2>Exportar e importar</h2></div>
-  <div class="btns">
-   <button id="dl" hidden>Descargar .json</button>
-   <button id="cp">Copiar datos</button>
-   <label class="tiny" style="display:flex;align-items:center;gap:8px"><button type="button" id="fileBtn">Importar archivo</button><input type="file" id="file" accept=".json,application/json" hidden></label>
-   <button id="imp">Importar lo pegado</button>
-   <button id="reset">Vaciar todo</button>
-  </div>
-  <textarea id="ta" placeholder="Pega aquí un JSON exportado y pulsa «Importar lo pegado»"></textarea>
-  <div id="msg" role="status"></div>
-
-  <div class="card" style="margin-top:24px">
-   <h3 style="font-size:20px">Coste del nodo principal</h3>
-   <p class="tiny">El nodo principal es el que vuelve morada la estrella. Su coste suelto no está publicado: viene ya relleno con lo visto en el juego. Los de legendario son provisionales: cámbialos cuando los veas. Se usa cuando eliges «Solo el nodo principal». <button type="button" id="mcReset" style="min-height:32px;padding:0 10px;font-size:13px">Restaurar valores</button></p>
-   <div class="refg" id="mcT"></div>
+  <div class="sec-h"><h2 id="h-datos">Datos y ajustes</h2></div>
+  <div class="dg">
+   <div class="panel">
+    <h3 style="font-size:20px">Exportar e importar</h3>
+    <p class="tiny">Guarda una copia en un archivo o pásala a otro dispositivo.</p>
+    <div class="btns">
+     <button type="button" id="dl"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Descargar .json</button>
+     <button type="button" id="cp"><svg class="i" aria-hidden="true"><use href="#i-dup"/></svg>Copiar datos</button>
+     <button type="button" id="fileBtn"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Importar archivo</button>
+     <input type="file" id="file" accept=".json,application/json" hidden>
+     <button type="button" id="imp">Importar lo pegado</button>
+     <button type="button" id="reset"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Vaciar todo</button>
+    </div>
+    <textarea id="ta" placeholder="Pega aquí un JSON exportado y pulsa «Importar lo pegado»" aria-label="Datos exportados"></textarea>
+    <div id="msg" role="status"></div>
+   </div>
+   <div class="panel">
+    <h3 style="font-size:20px">Coste del nodo principal</h3>
+    <p class="tiny">El nodo que vuelve morada la estrella. Se usa cuando eliges «Solo nodo principal». Los de legendario son provisionales: cámbialos cuando los veas en el juego.</p>
+    <button type="button" id="mcReset" class="chip">Restaurar valores</button>
+    <div class="mcg" id="mcT"></div>
+   </div>
   </div>
   <details>
    <summary>Tablas de costes que usa el panel</summary>
    <div class="refg" id="ref"></div>
-   <p class="tiny">Fuente: Invokers Companion (invokerscompanion.app/ascension). El despertar suma todos los nodos de cada estrella; Esencia Astral y de elemento incluyen nodo principal, Instinto y Movimiento juntos. Nivel 1–2: Raw / Ancient / Novice · 3–4: Refined / Enchanted / Expert · 5–6: Pure / Divine / Master.</p>
+   <p class="tiny">Fuente: Invokers Companion. El despertar suma todos los nodos de cada estrella. Estrellas 1–2: Raw / Ancient / Novice · 3–4: Refined / Enchanted / Expert · 5–6: Pure / Divine / Master. Un pollo de cada estrella se hace con comunes 1★: 2★ = 2 comunes, 8.000 XP y 250 de oro · 3★ = 6, 66.000 y 3.250 · 4★ = 24, 418.000 y 28.000 · 5★ = 120, 2.532.800 y 170.000.</p>
   </details>
  </div>
 </section>
+<footer><div class="wrap">Herramienta de fan, sin relación con HitZone Games. Costes y sitios de farmeo: <a href="https://www.invokerscompanion.app/">invokerscompanion.app</a>.</div></footer>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button">Deshacer</button></div>
 
 <script>
 {
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('es-ES');
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ---------- datos del juego ---------- */
 const EL=['Fuego','Tierra','Viento','Agua','Luz','Tinieblas'];
+const ELC=Object.fromEntries(EL.map(e=>[e,`var(--${e.toLowerCase()})`]));
+const eid=e=>'e-'+e.toLowerCase();
 const FA=['Beastbloods','Cambion','Eldrin','Freeborn','Ironbands','Lightseekers','Magi','Nocturna','Stonehearts'];
 const CL=['Tanque','Cuerpo a cuerpo','Ataque a distancia','Apoyo'];
+const CLI={'Tanque':'c-tank','Cuerpo a cuerpo':'c-melee','Ataque a distancia':'c-ranged','Apoyo':'c-sup'};
 const RA={com:['Común',1],unc:['Poco común',2],rar:['Raro',3],epi:['Épico',4],leg:['Legendario',5]};
 const TE=['Raw','Refined','Pure'],TR=['Ancient','Enchanted','Divine'],TC=['Novice','Expert','Master'];
-// oro de ascensión desde la estrella s (índice 1..5)
+// oro de ascensión desde la estrella s (1..5)
 const GOLD={com:[0,250,2500,15000,30000,75000],unc:[0,0,5000,25000,50000,100000],rar:[0,0,0,35000,75000,150000],epi:[0,0,0,0,125000,250000],leg:[0,0,0,0,0,600000]};
-// despertar por nivel: [runas, esencia elemento, astral, blasones, spark]
+// despertar por estrella, todos los nodos: [runas, esencia elemento, astral, blasones, spark]
 const CR=[[50,10,22,20,0],[60,10,33,40,50],[25,8,12,40,0],[28,8,23,60,200],[25,5,12,40,0],[28,10,23,60,1000]];
 const EP=[[75,17,35,40,0],[80,20,45,60,70],[50,15,24,60,0],[60,15,35,80,350],[50,11,24,60,0],[40,20,65,80,1750]];
 const LE=[[100,25,60,60,0],[120,30,70,100,100],[75,25,38,80,0],[80,25,50,100,500],[75,18,40,80,0],[60,30,90,100,2500]];
 const AW={com:CR,unc:CR,rar:CR,epi:EP,leg:LE};
 const XP50=1618300,XP60=3814300;
+const POT=[['pot_s','Poción pequeña',100,15],['pot_m','Poción mediana',1000,18],['pot_n','Poción normal',20000,21],['pot_l','Poción grande',150000,25]];
 // coste de UN pollo de cada estrella hecho desde comunes 1★: [comunes, XP, oro]
 const FOOD=[0,[1,0,0],[2,8000,250],[6,66000,3250],[24,418000,28000],[120,2532800,170000]];
-const POT=[['pot_s','Poción pequeña',100],['pot_m','Poción mediana',1000],['pot_n','Poción normal',20000],['pot_l','Poción grande',150000]];
 // coste del nodo principal por estrella [astral, elemento]; legendario provisional
 const MC0={cr:[[2,5],[3,5],[2,5],[3,5],[2,5],[3,5]],ep:[[5,10],[5,10],[4,10],[5,10],[4,6],[35,10]],le:[[10,15],[15,20],[10,15],[15,20],[35,10],[50,15]]};
 const GRP={com:'cr',unc:'cr',rar:'cr',epi:'ep',leg:'le'},GRN={cr:'Común a Raro',ep:'Épico',le:'Legendario'};
-const xpHave=()=>POT.reduce((a,p)=>a+(+S.inv[p[0]]||0)*p[2],0);
-const haveOf=k=>k==='xp'?xpHave():(+S.inv[k]||0);
-
 const KEY='itl-planner-v1';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Math.round(n).toLocaleString('es-ES');
-const $=id=>document.getElementById(id);
-const uid=()=>Math.random().toString(36).slice(2,9);
 
-// lista de materiales en orden
+/* ---------- materiales ---------- */
+const G=['General','Ecos y pollos','Esencia Astral','Esencias de elemento','Runas de facción','Blasones de clase'];
+const GI={General:['i-coin','var(--gold)'],'Ecos y pollos':['i-echo','var(--gold)'],'Esencia Astral':['i-astral','#e6dcff'],'Esencias de elemento':['i-gem','var(--awk)'],'Runas de facción':['i-rune','#d9b98a'],'Blasones de clase':['i-crest','#8ec5ff']};
 const MATS=[];
-MATS.push({k:'gold',n:'Oro',g:'Otros'},{k:'xp',n:'XP',g:'Otros'},{k:'spark',n:'Titan Spark',g:'Otros'});
-for(let s=1;s<=5;s++)MATS.push({k:'eco_'+s,n:`Ecos / pollos ${s}★`,g:'Ecos y pollos'});
-MATS.push({k:'com1',n:'Comunes 1★ para pollos',g:'Ecos y pollos'});
-TE.forEach((t,i)=>MATS.push({k:'ast_'+i,n:'Esencia Astral '+t,g:'Astral',f:'ast',t:i}));
-EL.forEach(e=>TE.forEach((t,i)=>MATS.push({k:`ele_${e}_${i}`,n:`Esencia ${e} ${t}`,g:'Elemento',f:'ele_'+e,t:i})));
-FA.forEach(f=>TR.forEach((t,i)=>MATS.push({k:`run_${f}_${i}`,n:`Runa ${f} ${t}`,g:'Runas',f:'run_'+f,t:i})));
-CL.forEach(c=>TC.forEach((t,i)=>MATS.push({k:`cre_${c}_${i}`,n:`Blasón ${c} ${t}`,g:'Blasones',f:'cre_'+c,t:i})));
+MATS.push({k:'gold',n:'Oro',fn:'Oro',g:G[0]},{k:'xp',n:'Experiencia',fn:'Experiencia',g:G[0]},{k:'spark',n:'Titan Spark',fn:'Titan Spark',g:G[0]});
+for(let s=1;s<=5;s++)MATS.push({k:'eco_'+s,n:`Ecos o pollos ${s}★`,fn:`Ecos o pollos ${s}★`,g:G[1]});
+MATS.push({k:'com1',n:'Comunes 1★ para pollos',fn:'Comunes 1★ para pollos',g:G[1]});
+TE.forEach((t,i)=>MATS.push({k:'ast_'+i,n:'Astral '+t,fn:'Esencia Astral '+t,g:G[2],f:'ast',t:i}));
+EL.forEach(e=>TE.forEach((t,i)=>MATS.push({k:`ele_${e}_${i}`,n:`${e} ${t}`,fn:`Esencia de ${e} ${t}`,g:G[3],f:'ele_'+e,t:i})));
+FA.forEach(f=>TR.forEach((t,i)=>MATS.push({k:`run_${f}_${i}`,n:`${f} ${t}`,fn:`Runa ${f} ${t}`,g:G[4],f:'run_'+f,t:i})));
+CL.forEach(c=>TC.forEach((t,i)=>MATS.push({k:`cre_${c}_${i}`,n:`${c} ${t}`,fn:`Blasón de ${c.toLowerCase()} ${t}`,g:G[5],f:'cre_'+c,t:i})));
 const MI=Object.fromEntries(MATS.map(m=>[m.k,m]));
+function ico(k){
+ const p=k.split('_');
+ if(k==='gold')return['i-coin','var(--gold)'];
+ if(k==='xp')return['i-potion','#7fd4ff'];
+ if(k==='spark')return['i-spark','#7be3ff'];
+ if(k==='com1')return['i-chick','#ffd86b'];
+ if(p[0]==='eco')return['i-echo','var(--gold)'];
+ if(p[0]==='ast')return['i-astral','#e6dcff'];
+ if(p[0]==='ele')return[eid(p[1]),ELC[p[1]]];
+ if(p[0]==='run')return['i-rune','#d9b98a'];
+ if(p[0]==='cre')return[CLI[p[1]],'#8ec5ff'];
+ return['i-gem','var(--mute)'];
+}
+const svg=(id,col,cls='i')=>`<svg class="${cls}"${col?` style="color:${col}"`:''} aria-hidden="true"><use href="#${id}"/></svg>`;
+const pips=m=>m.t!=null?`<span class="pips">${'◆'.repeat(m.t+1)}</span>`:'';
 
-const newChar=o=>Object.assign({id:uid(),name:'Nuevo invocador',r:'epi',el:'Tierra',fa:'Eldrin',cl:'Tanque',plan:'Próximo chase',n:1,a0:4,a1:5,w0:0,w1:4,last:'all',xp:0,on:true,inc:{main:true,run:true,cre:true,spk:true}},o||{});
-const SAMPLE=()=>({sample:true,plan:'Todos',inv:{},chars:[
+/* ---------- estado ---------- */
+const newChar=o=>Object.assign({id:uid(),name:'Nuevo invocador',r:'epi',el:'Tierra',fa:'Eldrin',cl:'Tanque',n:1,a0:4,a1:5,w0:0,w1:4,last:'all',xp:0,on:true,inc:{main:true,run:true,cre:true,spk:true}},o||{});
+const SAMPLE=()=>({sample:true,inv:{},chars:[
  newChar({name:'Épico de ejemplo',r:'epi',el:'Agua',fa:'Magi',cl:'Apoyo',a0:4,a1:5,w0:2,w1:4,xp:XP50}),
- newChar({name:'Legendario de ejemplo (solo 1★ de despertar)',r:'leg',el:'Fuego',fa:'Cambion',cl:'Ataque a distancia',a0:5,a1:5,w0:0,w1:1,last:'main'})]});
-
+ newChar({name:'Legendario de ejemplo',r:'leg',el:'Fuego',fa:'Cambion',cl:'Ataque a distancia',a0:5,a1:5,w0:0,w1:1,last:'main'})]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.chars))S=SAMPLE();
-S.inv=S.inv||{};
-const fix=()=>{S.inv=S.inv||{};delete S.inv.xp;S.mc=S.mc||{};['cr','ep','le'].forEach(g=>{if(!Array.isArray(S.mc[g])||!S.mc[g].some(m=>+m[0]||+m[1]))S.mc[g]=MC0[g].map(m=>[...m])});S.chars.forEach(c=>{c.last=c.last||'all';c.inc=Object.assign({main:true,run:true,cre:true,spk:true},c.inc||{})})};
+function fix(){
+ S.inv=S.inv&&typeof S.inv==='object'?S.inv:{};delete S.inv.xp;
+ S.mc=S.mc&&typeof S.mc==='object'?S.mc:{};
+ ['cr','ep','le'].forEach(g=>{if(!Array.isArray(S.mc[g])||!S.mc[g].some(m=>m&&(+m[0]||+m[1])))S.mc[g]=MC0[g].map(m=>[...m])});
+ if(S.pollos==null)S.pollos=true;
+ if(S.conv==null)S.conv=false;
+ S.chars=(Array.isArray(S.chars)?S.chars:[]).filter(c=>c&&typeof c==='object').map(c=>{
+  const d=newChar({...c,inc:Object.assign({main:true,run:true,cre:true,spk:true},c.inc||{})});
+  if(!RA[d.r])d.r='epi';if(!EL.includes(d.el))d.el='Tierra';if(!FA.includes(d.fa))d.fa='Eldrin';if(!CL.includes(d.cl))d.cl='Tanque';
+  d.a0=Math.min(6,Math.max(RA[d.r][1],+d.a0||0));d.a1=Math.min(6,Math.max(d.a0,+d.a1||0));
+  d.w0=Math.min(6,Math.max(0,+d.w0||0));d.w1=Math.min(6,Math.max(d.w0,+d.w1||0));
+  d.n=Math.max(1,+d.n||1);d.xp=Math.max(0,+d.xp||0);d.last=d.last==='main'?'main':'all';d.on=d.on!==false;d.name=String(d.name||'Invocador');d.id=String(c.id||uid());
+  return d});
+}
 fix();
-if(S.pollos==null)S.pollos=true;
-if(S.conv==null)S.conv=false;
+const xpHave=()=>POT.reduce((a,p)=>a+(+S.inv[p[0]]||0)*p[2],0);
+const haveOf=k=>k==='xp'?xpHave():(+S.inv[k]||0);
 
 /* ---------- cálculo ---------- */
 function need(c){
- const o={},add=(k,v)=>{if(v)o[k]=(o[k]||0)+v*(+c.n||1)};
- const st=RA[c.r][1];
- const a0=Math.max(st,+c.a0||st),a1=Math.max(a0,+c.a1||a0);
- for(let s=a0;s<Math.min(a1,6);s++){add('eco_'+s,s);add('gold',GOLD[c.r][s]||0)}
- const T=AW[c.r];
- const top=Math.min(6,+c.w1||0);
- for(let l=(+c.w0||0)+1;l<=top;l++){
+ const o={},k=+c.n||1,add=(key,v)=>{if(v)o[key]=(o[key]||0)+v*k};
+ for(let s=c.a0;s<Math.min(c.a1,6);s++){add('eco_'+s,s);add('gold',GOLD[c.r][s]||0)}
+ const T=AW[c.r],top=Math.min(6,c.w1);
+ for(let l=c.w0+1;l<=top;l++){
   const r=T[l-1],t=Math.floor((l-1)/2);
-  if(l===top&&c.last==='main'){const m=S.mc[GRP[c.r]][l-1];add('ast_'+t,+m[0]||0);add(`ele_${c.el}_${t}`,+m[1]||0);continue}
+  if(l===top&&c.last==='main'){const m=S.mc[GRP[c.r]][l-1]||[0,0];add('ast_'+t,+m[0]||0);add(`ele_${c.el}_${t}`,+m[1]||0);continue}
   if(c.inc.main){add('ast_'+t,r[2]);add(`ele_${c.el}_${t}`,r[1])}
   if(c.inc.run)add(`run_${c.fa}_${t}`,r[0]);
   if(c.inc.cre)add(`cre_${c.cl}_${t}`,r[3]);
@@ -239,76 +429,28 @@ function totals(){
  return o;
 }
 function withConv(tot){
- // devuelve faltante tras convertir 10 → 1 hacia arriba
- const after={};
- const fams={};
+ const after={},fams={};
  MATS.forEach(m=>{if(m.f!=null)(fams[m.f]=fams[m.f]||[])[m.t]=m.k});
  for(const ks of Object.values(fams)){
   let carry=0;
-  ks.forEach(k=>{
-   const have=(+S.inv[k]||0)+carry,nd=tot[k]||0;
-   after[k]=Math.max(0,nd-have);
-   carry=Math.floor(Math.max(0,have-nd)/10);
-  });
+  ks.forEach(k=>{const have=haveOf(k)+carry,nd=tot[k]||0;after[k]=Math.max(0,nd-have);carry=Math.floor(Math.max(0,have-nd)/10)});
  }
  return after;
 }
-
-/* ---------- personajes ---------- */
-const opt=(arr,v)=>arr.map(x=>Array.isArray(x)?`<option value="${x[0]}"${x[0]===v?' selected':''}>${esc(x[1])}</option>`:`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
-const starOpts=(from,v,zero)=>{let a=[];for(let i=from;i<=6;i++)a.push([String(i),i===0?'0 (nada)':i+'★']);return opt(a,String(v))};
-
-function charHTML(c){
- const st=RA[c.r][1];
- return `<div class="card${c.on?'':' off'}" data-id="${c.id}">
- <div class="ch-top"><input class="nm" data-f="name" value="${esc(c.name)}" aria-label="Nombre">
-  <div class="btns"><label class="tiny" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="on" ${c.on?'checked':''} style="width:20px;min-height:20px"> Sumar</label><button data-act="dup" title="Duplicar">Duplicar</button><button data-act="del" title="Borrar">Borrar</button></div></div>
- <div class="grid">
-  <label>Rareza<select data-f="r">${opt(Object.entries(RA).map(([k,v])=>[k,v[0]]),c.r)}</select></label>
-  <label>Elemento<select data-f="el">${opt(EL,c.el)}</select></label>
-  <label>Facción<select data-f="fa">${opt(FA,c.fa)}</select></label>
-  <label>Clase<select data-f="cl">${opt(CL,c.cl)}</select></label>
-  <label>Copias<input type="number" min="1" data-f="n" value="${c.n}"></label>
- </div>
- <div class="rng">
-  <fieldset class="a"><legend>Ascensión ★ amarilla</legend>
-   <label>Ahora<select data-f="a0">${starOpts(st,c.a0)}</select></label>
-   <label>Objetivo<select data-f="a1">${starOpts(st,c.a1)}</select></label></fieldset>
-  <fieldset class="w"><legend>Despertar ★ morada</legend>
-   <label>Ahora<select data-f="w0">${starOpts(0,c.w0)}</select></label>
-   <label>Objetivo<select data-f="w1">${starOpts(0,c.w1)}</select></label>
-   <label style="grid-column:1/-1">En la estrella objetivo<select data-f="last">${opt([['all','Todos los nodos'],['main','Solo el nodo principal']],c.last)}</select></label></fieldset>
-  <label>XP que le falta<input type="number" min="0" data-f="xp" value="${c.xp}">
-   <span class="xb"><button data-xp="${XP50}">1→50</button><button data-xp="${XP60}">1→60</button><button data-xp="${XP60-XP50}">50→60</button><button data-xp="0">0</button></span></label>
- </div>
- <div class="chk">
-  <span class="tiny" style="width:100%">En las estrellas completas, sumar:</span>
-  <label><input type="checkbox" data-i="main" ${c.inc.main?'checked':''}> Astral + elemento</label>
-  <label><input type="checkbox" data-i="run" ${c.inc.run?'checked':''}> Runas (Atq/Def/Vida)</label>
-  <label><input type="checkbox" data-i="cre" ${c.inc.cre?'checked':''}> Blasones (stats)</label>
-  <label><input type="checkbox" data-i="spk" ${c.inc.spk?'checked':''}> Titan Spark</label>
- </div>
- <div class="warn" data-w></div>
- <div class="sum" data-s></div>
- </div>`;
+function calc(){
+ const tot=totals(),px={xp:0,gold:0,com1:0},pol={};
+ if(S.pollos)for(let s=1;s<=5;s++){const m=Math.max(0,(tot['eco_'+s]||0)-haveOf('eco_'+s));if(m){pol['eco_'+s]=m;px.com1+=m*FOOD[s][0];px.xp+=m*FOOD[s][1];px.gold+=m*FOOD[s][2]}}
+ for(const k in px)if(px[k])tot[k]=(tot[k]||0)+px[k];
+ const aft=withConv(tot),cv=!!S.conv,rows=[],mo={};
+ MATS.forEach(m=>{
+  const nd=tot[m.k]||0;if(!nd)return;
+  const have=haveOf(m.k),f=Math.max(0,nd-have),fc=cv&&m.f!=null?aft[m.k]:f;
+  if(pol[m.k]){rows.push({m,nd,have,f,fc:0,pol:true});return}
+  if(fc>0)mo[m.k]=fc;
+  rows.push({m,nd,have,f,fc});
+ });
+ return{tot,px,rows,mo,cv};
 }
-function charSummary(c){
- const card=document.querySelector(`.card[data-id="${c.id}"]`);if(!card)return;
- const n=need(c),parts=Object.entries(n).filter(([,v])=>v).map(([k,v])=>`${esc(MI[k].n)} <b>${fmt(v)}</b>`);
- card.querySelector('[data-s]').innerHTML=parts.length?parts.join(' · '):'Nada que gastar con estos valores.';
- const w=[];
- if(+c.w1>+c.a1)w.push('El despertar no puede pasar de la estrella de ascensión: sube la ascensión a '+c.w1+'★.');
- if(+c.a1<+c.a0||+c.w1<+c.w0)w.push('El objetivo es menor que lo que ya tienes.');
- if(c.last==='main'&&+c.w1>+c.w0){const m=S.mc[GRP[c.r]][c.w1-1];if(!(+m[0]||+m[1]))w.push(`Falta el coste del nodo principal de la ${c.w1}★ (${GRN[GRP[c.r]]}): apúntalo en «Coste del nodo principal», más abajo.`)}
- card.querySelector('[data-w]').textContent=w.join(' ');
- card.classList.toggle('off',!c.on);
-}
-function renderChars(){
- $('chars').innerHTML=S.chars.map(charHTML).join('')||'<p class="tiny">Sin invocadores. Pulsa «Añadir invocador».</p>';
- S.chars.forEach(charSummary);
- $('sampleNote').hidden=!S.sample;
-}
-function renderPlans(){}
 
 /* ---------- farmeo ---------- */
 const RATE=[0.72,0.77,0.19];
@@ -316,155 +458,293 @@ const RCH={Beastbloods:[12,'1–10'],Cambion:[2,'1–10'],Eldrin:[1,'8'],Freebor
 const CBOSS={'Cuerpo a cuerpo':'Yskara','Ataque a distancia':'Koltmos','Apoyo':'Galvos','Tanque':'Hyxxis'};
 function src(k){
  const p=k.split('_'),t=+p[p.length-1];
- if(p[0]==='ast')return['Omnissi Astral · Normal fase '+(t?20:3),RATE[t]];
- if(p[0]==='ele')return[`Omnissi de ${p[1]} · Normal fase ${t?20:3}`,RATE[t]];
- if(p[0]==='cre')return[`${CBOSS[p[1]]} · fase ${t?20:3}`,RATE[t]];
- if(p[0]==='run'){const c=RCH[p[1]];if(t===1&&S.conv)return[`Farmea Ancient en campaña cap. ${c[0]} Normal (fases ${c[1]}) y cambia 10→1 en el comerciante: sale más barato que Insane`,0.032];return t?[`Campaña cap. ${c[0]} Insane, fases ${c[1]}`,t===1?0.02:0.011]:[`Campaña cap. ${c[0]} Normal, fases ${c[1]}`,0.32]}
- if(k==='spark')return['Pentiax · Normal fase 20 (≈240 por partida)',12];
- if(k==='xp')return['Pociones de XP: campaña y recompensas de eventos',0];
- if(k==='eco_1')return['Campaña cap. 2 Normal, fases 1–10',0.01];
- if(k==='eco_2')return['Campaña cap. 1 Hard, fases 1–10',0.0035];
- if(k==='eco_4')return['Recompensa del piso 60 de cada Spire',0];
- if(k==='eco_5')return['Solo packs de la tienda: mejor hacerlos con pollos',0];
- if(k==='eco_3')return['Mejor hacerlos con pollos',0];
- if(k==='com1')return['Comunes 1★ que te vayan saliendo: guárdalos todos',0];
- if(k==='gold')return['Oro: no hay un sitio óptimo publicado; sale de casi todo',0];
- return['',0];
+ if(p[0]==='ast')return{w:'Omnissi Astral · fase '+(t?20:3),r:RATE[t]};
+ if(p[0]==='ele')return{w:`Omnissi de ${p[1]} · fase ${t?20:3}`,r:RATE[t]};
+ if(p[0]==='cre')return{w:`${CBOSS[p[1]]} · fase ${t?20:3}`,r:RATE[t]};
+ if(p[0]==='run'){const c=RCH[p[1]];
+  if(t===1&&S.conv)return{w:`Campaña cap. ${c[0]} Normal · fases ${c[1]}`,r:0.032,n:'Farmea Ancient y cámbialas 10→1 en el comerciante: sale más barato que Insane.'};
+  return t?{w:`Campaña cap. ${c[0]} Insane · fases ${c[1]}`,r:t===1?0.02:0.011}:{w:`Campaña cap. ${c[0]} Normal · fases ${c[1]}`,r:0.32}}
+ if(k==='spark')return{w:'Pentiax · Normal fase 20',r:12,n:'Unos 240 por partida.'};
+ if(k==='xp')return{w:'Campaña y recompensas de eventos',r:0};
+ if(k==='eco_1')return{w:'Campaña cap. 2 Normal, fases 1–10',r:0.01};
+ if(k==='eco_2')return{w:'Campaña cap. 1 Hard, fases 1–10',r:0.0035};
+ if(k==='eco_4')return{w:'Piso 60 de cada Spire',r:0};
+ if(k==='eco_5')return{w:'Solo packs de tienda: mejor con pollos',r:0};
+ if(k==='eco_3')return{w:'Mejor hacerlos con pollos',r:0};
+ if(k==='com1')return{w:'Guarda todos los comunes 1★ que te salgan',r:0};
+ return{w:'Sale de casi todo',r:0};
 }
+const DAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const OMNI=[['Tinieblas','Luz'],['Agua'],['Fuego'],['Tinieblas','Luz'],['Tierra'],['Viento'],['Agua','Tierra','Viento','Fuego']];
+const whenEl=e=>[1,2,3,4,5,6,0].filter(d=>OMNI[d].includes(e)).map(d=>DAYS[d].toLowerCase()).join(' y ');
+let fDay=new Date().getDay(),lastMiss={};
 function renderFarm(miss){
- const it=Object.entries(miss).filter(([,v])=>v>0).map(([k,v])=>{const[w,r]=src(k);return{k,v,w,r,e:r?Math.ceil(v/r):0}}).sort((a,b)=>b.e-a.e||(b.r?1:0)-(a.r?1:0));
- const tE=it.reduce((a,x)=>a+x.e,0);
- let h=it.map(x=>`<div class="fi"><h3>${esc(MI[x.k].n)}</h3><p>Faltan <span class="w">${fmt(x.v)}</span></p><p>${esc(x.w)}</p>${x.e?`<p class="e">≈ ${fmt(x.e)} de energía</p>`:''}</div>`).join('');
- // recomendaciones generales: siempre, aunque no falte nada
+ lastMiss=miss;
+ const today=new Date().getDay();
+ $('days').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===fDay}" aria-label="${DAYS[d]}: Omnissi de ${OMNI[d].join(', ')}"><b>${DAYS[d].slice(0,3)}</b><span class="dots">${OMNI[d].map(e=>svg(eid(e),ELC[e])).join('')}</span><small>${d===today?'hoy':'&nbsp;'}</small></button>`).join('');
+ const it=Object.entries(miss).filter(([,v])=>v>0).map(([k,v])=>{const s=src(k);return{k,v,...s,e:s.r?Math.ceil(v/s.r):0,c:k.split('_')[0]}}).sort((a,b)=>b.e-a.e);
+ const of=c=>it.filter(x=>x.c===c);
+ const nm=x=>esc(MI[x.k].fn),en=x=>x&&x.e?`<span class="e">${svg('i-bolt','')}≈ ${fmt(x.e)} de energía</span>`:'';
+ const stg=k=>+k.split('_').pop()?20:3,tn=x=>esc(TE[+x.k.split('_').pop()]),elOf=x=>x.k.split('_')[1];
+ const dayName=fDay===today?'Hoy':'El '+DAYS[fDay].toLowerCase();
  const els=[...new Set(S.chars.map(c=>c.el))],cls=[...new Set(S.chars.map(c=>c.cl))],fas=[...new Set(S.chars.map(c=>c.fa))];
- const gen=[];
- if(!miss.ast_0&&!miss.ast_1&&!miss.ast_2)gen.push(['Esencia Astral','La gastan todos los nodos de despertar de cualquier invocador: nunca sobra.','Omnissi Astral · Normal fase 20 (Refined y Pure) o fase 3 (Raw)']);
- if(!miss.spark)gen.push(['Titan Spark','Se va en bloque en las estrellas 2, 4 y 6 de despertar y en los torneos de Titan Power Up de los chases.','Pentiax · Normal fase 20']);
- gen.push(['Pollos y pociones de XP','Cada ascensión los pide y los torneos de Power Up del chase dan puntos por subir: guarda comunes 1★ y pociones para esos días.','Campaña; ecos 1★ en cap. 2 Normal, 2★ en cap. 1 Hard']);
- if(els.length&&!els.some(e=>[0,1,2].some(t=>miss[`ele_${e}_${t}`])))gen.push(['Esencias de '+els.join(', '),'Son los elementos de tu lista: ten reserva para el siguiente.',els.map(e=>'Omnissi de '+e).join(' · ')+' · fase 20']);
- if(cls.length&&!cls.some(c=>[0,1,2].some(t=>miss[`cre_${c}_${t}`])))gen.push(['Blasones de '+cls.join(', ').toLowerCase(),'Las clases de tu lista.',cls.map(c=>CBOSS[c]).join(' · ')+' · fase 20']);
- if(fas.length&&!fas.some(f=>[0,1,2].some(t=>miss[`run_${f}_${t}`])))gen.push(['Runas '+fas.join(', '),'Las facciones de tu lista.',fas.map(f=>`cap. ${RCH[f][0]}`).join(' · ')+' de campaña']);
- h+=gen.map(g=>`<div class="fi gen"><h3>${esc(g[0])}</h3><p>${esc(g[1])}</p><p class="w">${esc(g[2])}</p></div>`).join('');
- $('farmL').innerHTML=h;
- $('farmTot').textContent=it.length?`${it.length} cosas que te faltan · ≈ ${fmt(tE)} de energía en total`:(S.chars.some(c=>c.on)?'Con tu lista no te falta nada: esto es para ir guardando.':'No hay nada en la lista: esto es lo que siempre conviene tener.');
+ const tips=[];
+ const card=(k,[id,col],main,lines,gen)=>tips.push(`<div class="tip${gen?' gen':''}"><div class="tip-i">${svg(id,col,'i xl')}</div><div><div class="k">${k}</div><div class="m">${main}</div>${lines.filter(Boolean).map(l=>`<p>${l}</p>`).join('')}</div></div>`);
+ { // esencias: primero el elemento que solo abre hoy, si no Astral
+  const am=of('ast'),em=of('ele'),open=OMNI[fDay],et=em.filter(x=>open.includes(elOf(x))),later=em.filter(x=>!open.includes(elOf(x)));
+  const astLine=am.length?`Astral: faltan ${am.map(x=>`<span class="w">${fmt(x.v)}</span> ${tn(x)}`).join(', ')}. Es la que más se gasta.`:'Astral: la gastan todos los nodos, así que nunca sobra.';
+  const laterL=[...new Set(later.map(elOf))].map(e=>`${esc(e)}: ${whenEl(e)}`).join(' · ');
+  if(et.length){const x=et[0],e=elOf(x);
+   card('Esencias',[eid(e),ELC[e]],`Omnissi de ${esc(e)} · fase ${stg(x.k)}`,[`${dayName} está abierto: faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,et.length>1?'También abierto: '+et.slice(1).map(y=>`${nm(y)} (${fmt(y.v)})`).join(', '):'',`Cuando termines, Omnissi Astral. ${astLine}`,laterL?'Otros días: '+laterL:'',en(x)])}
+  else{const x=am[0];
+   card('Esencias',['i-astral','#e6dcff'],`Omnissi Astral · fase ${x?stg(x.k):20}`,[x?`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}${am.length>1?' y '+am.slice(1).map(y=>`${fmt(y.v)} ${tn(y)}`).join(', '):''}.`:astLine,em.length?`${dayName} no abre ninguno de los elementos que te faltan. ${laterL}.`:`${dayName} abre Omnissi de ${open.join(' y ')}${els.some(e=>open.includes(e))?': es de tus elementos, aprovecha si te sobra energía':''}.`,en(x)],!x)}
+ }
+ {const l=of('cre');
+  if(l.length){const x=l[0],c=elOf(x);card('Blasones',[CLI[c],'#8ec5ff'],`${CBOSS[c]} · fase ${stg(x.k)}`,[`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,l.length>1?'Después: '+l.slice(1).map(y=>`${nm(y)} (${fmt(y.v)}) en ${CBOSS[elOf(y)]}`).join(' · '):'',en(x)])}
+  else card('Blasones',['i-crest','#8ec5ff'],cls.length?cls.map(c=>CBOSS[c]).join(' · ')+' · fase 20':'Según tu próximo invocador',[cls.length?'No te falta ninguno. Si te sobra energía, los de tus clases: '+cls.map(c=>c.toLowerCase()).join(', ')+'.':'Cuerpo a cuerpo: Yskara · Distancia: Koltmos · Apoyo: Galvos · Tanque: Hyxxis.'],true)}
+ {const l=of('run');
+  if(l.length){const x=l[0];card('Runas',['i-rune','#d9b98a'],esc(x.w),[`Faltan <span class="w">${fmt(x.v)}</span> de ${nm(x)}.`,x.n?esc(x.n):'',l.length>1?'Después: '+l.slice(1).map(y=>`${nm(y)} (${fmt(y.v)})`).join(' · '):'',en(x)])}
+  else card('Runas',['i-rune','#d9b98a'],fas.length?fas.map(f=>`Cap. ${RCH[f][0]}`).join(' · '):'Según tu próximo invocador',[fas.length?'No te falta ninguna. Si sobra energía, las de tus facciones: '+fas.join(', ')+'.':'Cada facción tiene su capítulo de campaña.'],true)}
+ {const x=of('spark')[0];
+  card('Titan Spark',['i-spark','#7be3ff'],'Pentiax · Normal fase 20',[x?`Faltan <span class="w">${fmt(x.v)}</span>. Unos 240 por partida.`:'No te falta. Se va en bloque en las estrellas 2, 4 y 6 de despertar y en el torneo de Titan Power Up de los chases.',en(x)],!x)}
+ {const xp=miss.xp||0,cm=miss.com1||0,ec=it.filter(x=>x.c==='eco'),any=xp||cm||ec.length;
+  card('XP y pollos',[cm||ec.length?'i-chick':'i-potion',cm||ec.length?'#ffd86b':'#7fd4ff'],any?'Campaña':'Guarda para el chase',[xp?`Experiencia: faltan <span class="w">${fmt(xp)}</span> ≈ ${fmt(Math.ceil(xp/150000))} pociones grandes.`:'',cm?`Comunes 1★: faltan <span class="w">${fmt(cm)}</span>. Guarda todos los que te salgan.`:'',ec.map(x=>`${nm(x)}: faltan ${fmt(x.v)} · ${esc(x.w)}`).join('<br>'),any?'':'Los torneos de Power Up dan puntos por subir: guarda pociones y comunes 1★ para esos días.'],!any)}
+ if(miss.gold)card('Oro',['i-coin','var(--gold)'],`Faltan ${fmt(miss.gold)}`,['No hay un sitio óptimo publicado: sale de casi todo.']);
+ $('farmL').innerHTML=tips.join('');
+ const tE=it.reduce((a,x)=>a+x.e,0);
+ $('farmTot').textContent=it.length?`${DAYS[fDay]} · ≈ ${fmt(tE)} de energía para todo lo que falta`:(S.chars.some(c=>c.on)?'Con tu lista no te falta nada: esto es para ir guardando.':'No hay nada en la lista: esto es lo que siempre conviene tener.');
 }
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fDay=+b.dataset.d;renderFarm(lastMiss)});
+
+/* ---------- invocadores ---------- */
+const opt=(arr,v)=>arr.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`}).join('');
+const starBtns=()=>[1,2,3,4,5,6].map(i=>`<button type="button" class="st" data-v="${i}" aria-label="${i} ${i===1?'estrella':'estrellas'}">${svg('i-star','')}</button>`).join('');
+const TG=[['main','i-astral','#e6dcff','Astral y elemento'],['run','i-rune','#d9b98a','Runas'],['cre','i-crest','#8ec5ff','Blasones'],['spk','i-spark','#7be3ff','Titan Spark']];
+function charHTML(c){
+ const ec=ELC[c.el];
+ return `<article class="ch${c.on?'':' off'}" data-id="${esc(c.id)}" style="--rc:var(--r-${c.r});--ec:${ec}">
+ <div class="ch-h">
+  <div class="av" title="${esc(c.el)} · ${esc(c.cl)}">${svg(eid(c.el),'','e')}<span class="cb">${svg(CLI[c.cl],'')}</span></div>
+  <input class="nm" data-f="name" value="${esc(c.name)}" aria-label="Nombre del invocador">
+   <div class="pills">
+    <label class="pill rar"><span class="sr">Rareza</span><select data-f="r">${opt(Object.entries(RA).map(([k,v])=>[k,v[0]]),c.r)}</select></label>
+    <label class="pill">${svg(eid(c.el),ec)}<span class="sr">Elemento</span><select data-f="el">${opt(EL,c.el)}</select></label>
+    <label class="pill">${svg(CLI[c.cl],'')}<span class="sr">Clase</span><select data-f="cl">${opt(CL,c.cl)}</select></label>
+    <label class="pill">${svg('i-flag','#d9b98a')}<span class="sr">Facción</span><select data-f="fa">${opt(FA,c.fa)}</select></label>
+   </div>
+  <div class="ch-a">
+   <label class="sw"><input type="checkbox" data-f="on"${c.on?' checked':''}><i></i>Sumar</label>
+   <button type="button" class="ib" data-act="dup" aria-label="Duplicar" title="Duplicar">${svg('i-dup','')}</button>
+   <button type="button" class="ib" data-act="del" aria-label="Borrar" title="Borrar">${svg('i-trash','')}</button>
+  </div>
+ </div>
+ <div class="tracks">
+  <div class="tr asc"><div class="tr-h"><b>Ascensión</b><span class="tiny" data-lv></span></div>
+   <div class="srow"><span>Tiene</span><div class="stars" data-star="a0" role="group" aria-label="Ascensión que tiene">${starBtns()}</div><output data-o="a0"></output></div>
+   <div class="srow"><span>Quiere</span><div class="stars" data-star="a1" role="group" aria-label="Ascensión que quieres">${starBtns()}</div><output data-o="a1"></output></div>
+  </div>
+  <div class="tr awk"><div class="tr-h"><b>Despertar</b><span class="tiny">estrellas moradas</span></div>
+   <div class="srow"><span>Tiene</span><div class="stars" data-star="w0" role="group" aria-label="Despertar que tiene">${starBtns()}</div><output data-o="w0"></output></div>
+   <div class="srow"><span>Quiere</span><div class="stars" data-star="w1" role="group" aria-label="Despertar que quieres">${starBtns()}</div><output data-o="w1"></output></div>
+   <div class="seg" role="group" aria-label="En la última estrella"><button type="button" data-last="all">Estrella completa</button><button type="button" data-last="main">Solo nodo principal</button></div>
+  </div>
+ </div>
+ <div class="opts">
+  <div class="tgs" role="group" aria-label="Qué sumar en las estrellas completas">${TG.map(([k,id,col,l])=>`<label class="tg"><input type="checkbox" data-i="${k}"${c.inc[k]?' checked':''}><span>${svg(k==='cre'?CLI[c.cl]:id,col)}${l}</span></label>`).join('')}</div>
+  <div class="xpb"><label for="xp-${esc(c.id)}">Experiencia que le falta</label>
+   <div class="xpr"><input id="xp-${esc(c.id)}" type="number" min="0" inputmode="numeric" data-f="xp" value="${c.xp||''}" placeholder="0">${[[XP50,'1→50'],[XP60,'1→60'],[XP60-XP50,'50→60'],[0,'0']].map(([v,l])=>`<button type="button" class="chip" data-xp="${v}">${l}</button>`).join('')}</div>
+  </div>
+  <label class="cp">Copias<input type="number" min="1" inputmode="numeric" data-f="n" value="${c.n}"></label>
+ </div>
+ <div class="warn" data-w></div>
+ <div class="need" data-need></div>
+</article>`;
+}
+function paintCard(card,c){
+ const st=RA[c.r][1];
+ const P=(key,val,fn)=>card.querySelectorAll(`[data-star="${key}"] .st`).forEach((b,i)=>{const v=i+1;b.className='st '+fn(v);b.setAttribute('aria-pressed',String(v===val))});
+ P('a0',c.a0,v=>v<st?'on lock':v<=c.a0?'on':'off');
+ P('a1',c.a1,v=>v<=c.a0?'have':v<=c.a1?'tgt':'off');
+ P('w0',c.w0,v=>v<=c.w0?'on':'off');
+ P('w1',c.w1,v=>v<=c.w0?'have':v<=c.w1?'tgt':'off');
+ for(const k of['a0','a1','w0','w1'])card.querySelector(`[data-o="${k}"]`).textContent=c[k]+'★';
+ card.querySelector('[data-lv]').textContent=`nivel máx. ${c.a1*10}`;
+ card.querySelectorAll('[data-last]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.last===c.last)));
+ card.classList.toggle('off',!c.on);
+ const items=Object.entries(need(c)).filter(([,v])=>v);
+ card.querySelector('[data-need]').innerHTML=items.length?items.map(([k,v])=>{const[id,col]=ico(k);return`<span class="nc">${svg(id,col)}<b>${fmt(v)}</b><small>${esc(MI[k].n)}</small></span>`}).join(''):'<span class="tiny">Con estos valores no gasta nada.</span>';
+ const w=[];
+ if(c.w1>c.a1)w.push(`El despertar no puede pasar de la ascensión: sube la ascensión a ${c.w1}★.`);
+ if(c.last==='main'&&c.w1>c.w0){const m=S.mc[GRP[c.r]][c.w1-1]||[0,0];if(!(+m[0]||+m[1]))w.push(`Falta el coste del nodo principal de la ${c.w1}★ (${GRN[GRP[c.r]]}): apúntalo en «Coste del nodo principal».`)}
+ card.querySelector('[data-w]').textContent=w.join(' ');
+}
+const chEl=$('chars');
+const findC=card=>S.chars.find(x=>x.id===card.dataset.id);
+function renderChars(){
+ chEl.innerHTML=S.chars.length?S.chars.map(charHTML).join(''):`<div class="empty">${svg('i-star','var(--gold)','i xl')}<p>Aún no hay invocadores. Pulsa «Añadir invocador» para empezar.</p></div>`;
+ chEl.querySelectorAll('.ch').forEach(card=>paintCard(card,findC(card)));
+ $('sampleNote').hidden=!S.sample;
+}
+function upd(){renderRes();touched()}
+chEl.addEventListener('input',e=>{
+ const t=e.target,card=t.closest('.ch');if(!card)return;const c=findC(card);if(!c)return;
+ const f=t.dataset.f;
+ if(t.dataset.i)c.inc[t.dataset.i]=t.checked;
+ else if(f==='on')c.on=t.checked;
+ else if(f==='name')c.name=t.value;
+ else if(f==='xp')c.xp=Math.max(0,+t.value||0);
+ else if(f==='n')c.n=Math.max(1,+t.value||1);
+ else if(['r','el','fa','cl'].includes(f)){
+  c[f]=t.value;
+  if(f==='r'){const st=RA[c.r][1];c.a0=Math.max(c.a0,st);c.a1=Math.max(c.a1,c.a0)}
+  const tmp=document.createElement('div');tmp.innerHTML=charHTML(c);const nw=tmp.firstElementChild;card.replaceWith(nw);paintCard(nw,c);
+  const s=nw.querySelector(`[data-f="${f}"]`);if(s)s.focus();
+  upd();return;
+ }else return;
+ paintCard(card,c);upd();
+});
+chEl.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const card=b.closest('.ch');if(!card)return;const c=findC(card);if(!c)return;
+ const row=b.closest('[data-star]');
+ if(row){
+  const k=row.dataset.star,v=+b.dataset.v,st=RA[c.r][1];
+  if(k==='a0'){const nv=Math.max(st,c.a0===v&&v>st?v-1:v);c.a0=nv;if(c.a1<nv)c.a1=nv}
+  else if(k==='a1')c.a1=Math.max(c.a0,c.a1===v&&v>c.a0?v-1:v);
+  else if(k==='w0'){c.w0=Math.max(0,c.w0===v?v-1:v);if(c.w1<c.w0)c.w1=c.w0}
+  else c.w1=Math.max(c.w0,c.w1===v&&v>c.w0?v-1:v);
+  paintCard(card,c);upd();return;
+ }
+ if(b.dataset.last){c.last=b.dataset.last;paintCard(card,c);upd();return}
+ if(b.dataset.xp!=null){c.xp=+b.dataset.xp;card.querySelector('[data-f="xp"]').value=c.xp||'';paintCard(card,c);upd();return}
+ const i=S.chars.indexOf(c);
+ if(b.dataset.act==='del'){
+  const[rm]=S.chars.splice(i,1);renderChars();upd();
+  toast(`Borrado: ${rm.name}`,()=>{S.chars.splice(Math.min(i,S.chars.length),0,rm);renderChars();upd()});
+ }
+ if(b.dataset.act==='dup'){S.chars.splice(i+1,0,{...structuredClone(c),id:uid(),name:c.name+' (copia)'});renderChars();upd()}
+});
+$('add').onclick=()=>{S.chars.unshift(newChar());renderChars();upd();const nm=chEl.querySelector('.nm');if(nm){nm.focus();nm.select()}};
 
 /* ---------- resultados ---------- */
 function renderRes(){
- const tot=totals(),only=$('onlyMiss').checked,px={xp:0,gold:0,com1:0},pol={};
- if(S.pollos)for(let s=1;s<=5;s++){const m=Math.max(0,(tot['eco_'+s]||0)-haveOf('eco_'+s));if(m){pol['eco_'+s]=m;px.com1+=m*FOOD[s][0];px.xp+=m*FOOD[s][1];px.gold+=m*FOOD[s][2]}}
- for(const k in px)if(px[k])tot[k]=(tot[k]||0)+px[k];
- const aft=withConv(tot);
- let rows='',miss=0,missC=0,g='';const mo={},cv=!!S.conv,nc=cv?5:4;
- const rowGroup=m=>{if(m.g===g)return'';g=m.g;return`<tr><th colspan="${nc}" style="text-align:left;color:var(--ink);padding-top:12px">${g}</th></tr>`};
- MATS.forEach(m=>{
-  const nd=tot[m.k]||0;if(!nd)return;
-  const have=haveOf(m.k);let f=Math.max(0,nd-have),fc=m.f!=null?aft[m.k]:f;
-  if(pol[m.k]){if(!only){rows+=rowGroup(m);rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="okc">${fmt(f)} con pollos</td>${cv?'<td>—</td>':''}</tr>`}return}
-  if(!cv)fc=f;
-  if(f>0)miss++;if(fc>0)missC++;if(fc>0)mo[m.k]=fc;
-  if(only&&!f)return;
-  rows+=rowGroup(m);
-  rows+=`<tr><td>${esc(m.n)}</td><td>${fmt(nd)}</td><td>${fmt(have)}</td><td class="${f?'miss':'okc'}">${f?fmt(f):'✓'}</td>${cv?`<td class="${fc?'miss':'okc'}">${m.f!=null?(fc?fmt(fc):'✓'):'—'}</td>`:''}</tr>`;
+ const R=calc(),only=$('onlyMiss').checked;
+ let h='',g='';
+ R.rows.forEach(r=>{
+  const bad=!r.pol&&r.fc>0;if(only&&!bad)return;
+  if(r.m.g!==g){g=r.m.g;const[gi,gc]=GI[g];h+=`<h3 class="gh">${svg(gi,gc)}${esc(g)}</h3>`}
+  const[id,col]=ico(r.m.k),pct=Math.min(100,r.nd?r.have/r.nd*100:100);
+  const right=r.pol?`<b class="okc">${svg('i-chick','')}con pollos</b>`:bad?`<b class="miss">faltan ${fmt(r.fc)}</b>`:`<b class="okc">${svg('i-check','')}listo</b>`;
+  const sub=`tienes ${fmt(r.have)} de ${fmt(r.nd)}`+(R.cv&&r.m.f!=null&&r.f!==r.fc?` · sin convertir faltarían ${fmt(r.f)}`:'')+(r.pol?` · los ${fmt(r.f)} que faltan se hacen con pollos`:'');
+  h+=`<div class="br${bad?' bad':''}">${svg(id,col,'i big')}<div><div class="br-t"><span>${esc(r.m.n)}${pips(r.m)}</span>${right}</div><div class="bar"><i style="width:${pct.toFixed(1)}%;background:${col}"></i></div><div class="tiny num">${sub}</div></div></div>`;
  });
- $('resT').innerHTML=rows?`<thead><tr><th>Material</th><th>Necesitas</th><th>Tienes</th><th>Faltan</th>${cv?'<th>Tras convertir</th>':''}</tr></thead><tbody>${rows}</tbody>`:'<tr><td>No hay nada que calcular: añade invocadores o marca «Sumar».</td></tr>';
- renderFarm(mo);$('convNote').hidden=!cv;
- const xm=Math.max(0,(tot.xp||0)-xpHave());
- $('xpNote').textContent=(xm?`XP que falta: ${fmt(xm)} ≈ ${fmt(Math.ceil(xm/150000))} pociones grandes (o ${fmt(Math.ceil(xm/20000))} normales).`:'')+(px.com1?` Preparar los pollos cuesta ${fmt(px.com1)} comunes, ${fmt(px.xp)} de XP y ${fmt(px.gold)} de oro, ya sumados arriba.`:'');
- const act=S.chars.filter(c=>c.on).length;
- const gm=Math.max(0,(tot.gold||0)-(+S.inv.gold||0));
- $('kpis').innerHTML=[
-  ['',act,'invocadores sumados'],
-  [gm?'bad':'ok',fmt(tot.gold||0),'oro necesario'+(gm?` · faltan ${fmt(gm)}`:'')],
-  [miss?'bad':'ok',miss,'materiales con faltante'],
-  ...(cv?[[missC?'bad':'ok',missC,'faltantes tras convertir']]:[])
- ].map(([c,b,s])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('resL').innerHTML=h||(R.rows.length?`<p class="okc" style="margin:12px 0">${svg('i-check','')} No te falta nada.</p>`:'<p class="tiny" style="margin:12px 0">Añade invocadores y marca «Sumar» para ver lo que falta.</p>');
+ const xm=Math.max(0,(R.tot.xp||0)-xpHave());
+ $('xpNote').textContent=(xm?`Experiencia que falta: ${fmt(xm)} ≈ ${fmt(Math.ceil(xm/150000))} pociones grandes (o ${fmt(Math.ceil(xm/20000))} normales).`:'')+(R.px.com1?` Preparar los pollos cuesta ${fmt(R.px.com1)} comunes, ${fmt(R.px.xp)} de experiencia y ${fmt(R.px.gold)} de oro, ya sumados.`:'');
+ $('convNote').hidden=!R.cv;
+ renderTop(R);renderFarm(R.mo);
 }
+function renderTop(R){
+ const act=S.chars.filter(c=>c.on).length,total=R.rows.length,bad=R.rows.filter(r=>!r.pol&&r.fc>0).length,done=total-bad;
+ const gm=Math.max(0,(R.tot.gold||0)-haveOf('gold'));
+ const en=Object.entries(R.mo).reduce((a,[k,v])=>{const r=src(k).r;return a+(r?Math.ceil(v/r):0)},0);
+ $('kpis').innerHTML=[
+  ['i-users','var(--awk)',act,act===1?'invocador sumado':'invocadores sumados'],
+  ['i-coin','var(--gold)',fmt(gm),'oro que falta'],
+  ['i-alert',bad?'var(--bad)':'var(--ok)',bad,bad===1?'material con faltante':'materiales con faltante'],
+  ['i-bolt','#7be3ff',en?'≈ '+fmt(en):'0','energía para farmearlo']
+ ].map(([id,col,b,s])=>`<div class="kpi">${svg(id,col,'i big')}<div><b class="num">${b}</b><span>${s}</span></div></div>`).join('');
+ const pct=total?Math.round(done/total*100):0,C=2*Math.PI*68;
+ const f=$('rgF');f.setAttribute('stroke-dasharray',`${(C*pct/100).toFixed(1)} 999`);f.style.opacity=pct?1:0;
+ $('ring').innerHTML=`<b>${total?pct+'%':'—'}</b><span>${total?`${done} de ${total} materiales listos`:'añade invocadores'}</span>`;
+}
+$('onlyMiss').onchange=renderRes;
+$('usePol').onchange=e=>{S.pollos=e.target.checked;upd()};
+$('useConv').onchange=e=>{S.conv=e.target.checked;upd()};
 
 /* ---------- inventario ---------- */
 function renderInv(){
- const box=(title,rows,heads)=>`<div><h3>${title}</h3><div class="scroll"><table><thead><tr><th></th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
- const inp=k=>`<td><input type="number" min="0" data-k="${k}" value="${+S.inv[k]||''}" placeholder="0" aria-label="${esc(MI[k]?MI[k].n:(POT.find(p=>p[0]===k)||[,''])[1])}"></td>`;
- const fam=(names,pre)=>names.map(n=>`<tr><td>${esc(n)}</td>${[0,1,2].map(i=>inp(`${pre}_${n}_${i}`)).join('')}</tr>`).join('');
- $('invg').innerHTML=
-  box('General',`<tr><td>Oro</td>${inp('gold')}</tr><tr><td>Titan Spark</td>${inp('spark')}</tr>`,['Cantidad'])+
-  box('Pociones de experiencia',POT.map(p=>`<tr><td>${p[1]} <span class="tiny">(${fmt(p[2])} XP)</span></td>${inp(p[0])}</tr>`).join('')+`<tr><td><b>XP total</b></td><td class="num"><b id="xpTot">${fmt(xpHave())}</b></td></tr>`,['Cantidad'])+
-  box('Ecos y pollos',[1,2,3,4,5].map(s=>`<tr><td>Ecos o pollos listos ${s}★</td>${inp('eco_'+s)}</tr>`).join('')+`<tr><td>Comunes 1★ sin usar</td>${inp('com1')}</tr>`,['Cantidad'])+
-  box('Esencia Astral',`<tr><td>Astral</td>${[0,1,2].map(i=>inp('ast_'+i)).join('')}</tr>`,TE)+
-  box('Esencias de elemento',fam(EL,'ele'),TE)+
-  box('Runas de facción',fam(FA,'run'),TR)+
-  box('Blasones de clase',fam(CL,'cre'),TC);
+ const inp=(k,lab)=>`<input type="number" min="0" inputmode="numeric" data-k="${k}" value="${+S.inv[k]||''}" placeholder="0" aria-label="${esc(lab)}">`;
+ const box=(title,[id,col],heads,rows,extra='')=>`<div class="iv"><h3>${svg(id,col,'i big')}${title}</h3><div class="ivt" style="--n:${heads.length}"><span></span>${heads.map(h=>`<span class="hd">${h}</span>`).join('')}${rows}</div>${extra}</div>`;
+ const lab=(id,col,t)=>`<span class="lb"><span class="ic">${svg(id,col)}</span><span>${t}</span></span>`;
+ const tierH=T=>T.map((t,i)=>`${t}<span class="pips">${'◆'.repeat(i+1)}</span>`);
+ const fam=(names,pre,icon,T)=>names.map(n=>{const[id,col]=icon(n);return lab(id,col,esc(n))+[0,1,2].map(i=>inp(`${pre}_${n}_${i}`,`${n} ${T[i]}`)).join('')}).join('');
+ $('ivg').innerHTML=
+  box('General',['i-coin','var(--gold)'],['Cantidad'],lab('i-coin','var(--gold)','Oro')+inp('gold','Oro')+lab('i-spark','#7be3ff','Titan Spark')+inp('spark','Titan Spark'))+
+  box('Pociones de experiencia',['i-potion','#7fd4ff'],['Cantidad'],POT.map(p=>`<span class="lb"><span class="ic"><svg class="i" style="color:#7fd4ff;width:${p[3]}px;height:${p[3]}px" aria-hidden="true"><use href="#i-potion"/></svg></span><span>${p[1]}<small class="tiny">${fmt(p[2])} XP</small></span></span>${inp(p[0],p[1])}`).join(''),`<div class="xpt"><span>Experiencia total</span><b id="xpTot" class="num">${fmt(xpHave())}</b></div>`)+
+  box('Ecos y pollos',['i-echo','var(--gold)'],['Cantidad'],[1,2,3,4,5].map(s=>lab('i-echo','var(--gold)',`Ecos o pollos listos ${s}★`)+inp('eco_'+s,`Ecos o pollos de ${s} estrellas`)).join('')+lab('i-chick','#ffd86b','Comunes 1★ sin usar')+inp('com1','Comunes de 1 estrella sin usar'))+
+  box('Esencias',['i-gem','var(--awk)'],tierH(TE),lab('i-astral','#e6dcff','Astral')+[0,1,2].map(i=>inp('ast_'+i,'Astral '+TE[i])).join('')+fam(EL,'ele',e=>[eid(e),ELC[e]],TE))+
+  box('Blasones de clase',['i-crest','#8ec5ff'],tierH(TC),fam(CL,'cre',c=>[CLI[c],'#8ec5ff'],TC))+
+  box('Runas de facción',['i-rune','#d9b98a'],tierH(TR),fam(FA,'run',()=>['i-flag','#d9b98a'],TR));
 }
+$('ivg').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.inv[k]=Math.max(0,+e.target.value||0);const xt=$('xpTot');if(xt)xt.textContent=fmt(xpHave());upd()});
+
+/* ---------- nodo principal ---------- */
+function renderMc(){
+ $('mcT').innerHTML=['cr','ep','le'].map(g=>`<div class="scroll"><table class="num"><thead><tr><th>${GRN[g]}</th><th>Astral</th><th>Elemento</th></tr></thead><tbody>${S.mc[g].map((m,i)=>`<tr><td>${i+1}★ <span class="tiny">${TE[Math.floor(i/2)]}</span></td>${[0,1].map(j=>`<td><input type="number" min="0" inputmode="numeric" data-mc="${g},${i},${j}" value="${+m[j]||''}" placeholder="?" aria-label="${GRN[g]} ${i+1} estrellas, ${j?'elemento':'astral'}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+}
+$('mcT').addEventListener('input',e=>{const d=e.target.dataset.mc;if(!d)return;const[g,i,j]=d.split(',');S.mc[g][+i][+j]=Math.max(0,+e.target.value||0);chEl.querySelectorAll('.ch').forEach(card=>paintCard(card,findC(card)));upd()});
+$('mcReset').onclick=()=>{S.mc=null;fix();renderMc();chEl.querySelectorAll('.ch').forEach(card=>paintCard(card,findC(card)));upd()};
 
 /* ---------- guardado ---------- */
-let tm;
+const cl=()=>window.claude&&typeof window.claude.use==='function'?window.claude:null;
+let docRef=null,tm;
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- }
-let all=function(){$('usePol').checked=!!S.pollos;$('useConv').checked=!!S.conv;renderPlans();renderChars();renderRes();renderInv()}
+ clearTimeout(tm);tm=setTimeout(()=>{if(docRef)docRef.set({json:JSON.stringify(S)}).catch(()=>{})},900);
+}
 function touched(){if(S.sample){S.sample=false;$('sampleNote').hidden=true}save()}
+function all(){$('usePol').checked=!!S.pollos;$('useConv').checked=!!S.conv;renderChars();renderInv();renderMc();renderRes()}
 
-/* ---------- eventos ---------- */
-const charsEl=$('chars');
-charsEl.addEventListener('input',e=>{
- const card=e.target.closest('.card');if(!card)return;
- const c=S.chars.find(x=>x.id===card.dataset.id),t=e.target;
- if(t.dataset.f){c[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
-  if(['a0','a1','w0','w1','n','xp'].includes(t.dataset.f))c[t.dataset.f]=+t.value||0;}
- else if(t.dataset.i)c.inc[t.dataset.i]=t.checked;
- else return;
- if(t.dataset.f==='r'){const st=RA[c.r][1];c.a0=Math.max(c.a0,st);c.a1=Math.max(c.a1,st);const i=S.chars.indexOf(c);card.outerHTML=charHTML(c);}
- charSummary(c);renderRes();touched();
-});
-charsEl.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- const card=b.closest('.card'),i=S.chars.findIndex(x=>x.id===card.dataset.id),c=S.chars[i];
- if(b.dataset.xp!=null){c.xp=+b.dataset.xp;card.querySelector('[data-f=xp]').value=c.xp;charSummary(c);renderRes();touched();return}
- if(b.dataset.act==='del'){S.chars.splice(i,1)}
- if(b.dataset.act==='dup'){S.chars.splice(i+1,0,{...structuredClone(c),id:uid(),name:c.name+' (copia)'})}
- touched();renderPlans();renderChars();renderRes();
-});
-$('add').onclick=()=>{S.chars.unshift(newChar());touched();renderPlans();renderChars();renderRes();charsEl.querySelector('.nm').select()};
-$('onlyMiss').onchange=renderRes;
-$('usePol').onchange=e=>{S.pollos=e.target.checked;renderRes();touched()};
-$('useConv').onchange=e=>{S.conv=e.target.checked;renderRes();touched()};
-$('invg').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.inv[k]=Math.max(0,+e.target.value||0);const xt=$('xpTot');if(xt)xt.textContent=fmt(xpHave());renderRes();touched()});
+/* ---------- avisos con deshacer ---------- */
+let undoFn=null,tt;
+function toast(t,fn){const el=$('toast');el.querySelector('span').textContent=t;undoFn=fn;el.querySelector('button').hidden=!fn;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true;undoFn=null},7000)}
+$('toast').querySelector('button').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true};
 
+/* ---------- exportar e importar ---------- */
 const msg=(t,bad)=>{const m=$('msg');m.textContent=t;m.style.color=bad?'var(--bad)':'var(--ok)'};
-const exportJSON=()=>JSON.stringify({app:'invokers-planner',version:1,exported:new Date().toLocaleString('es-ES'),pollos:S.pollos,conv:S.conv,inv:S.inv,mc:S.mc,chars:S.chars},null,1);
+const exportJSON=()=>JSON.stringify({app:'invokers-planner',version:2,exported:new Date().toLocaleString('es-ES'),pollos:S.pollos,conv:S.conv,inv:S.inv,mc:S.mc,chars:S.chars},null,1);
+$('dl').onclick=async()=>{
+ const data=exportJSON(),fn='invokers-plan-'+new Date().toLocaleDateString('sv-SE')+'.json',c=cl();
+ if(c){try{const d=await c.use('downloads');if(d){await d.save({filename:fn,data});msg('Archivo descargado.');return}}catch(e){msg('Descarga cancelada. Usa «Copiar datos».',true);return}}
+ try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);msg('Archivo descargado.')}catch(e){msg('No se pudo descargar. Usa «Copiar datos».',true)}
+};
 $('cp').onclick=async()=>{const j=exportJSON();$('ta').value=j;try{await navigator.clipboard.writeText(j);msg('Datos copiados al portapapeles (y puestos en el cuadro).')}catch(e){msg('No se pudo copiar solo: selecciona el texto del cuadro y cópialo.',true)}};
 function importText(txt){
- try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.chars)||typeof d.inv!=='object')throw 0;
-  S={plan:'Todos',pollos:d.pollos!==false,conv:!!d.conv,inv:{},mc:null,chars:d.chars.map(c=>newChar({...c,id:uid(),inc:{main:true,run:true,cre:true,spk:true,...(c.inc||{})}}))};
-  for(const[k,v]of Object.entries(d.inv||{}))if(MI[k]||POT.some(p=>p[0]===k))S.inv[k]=Math.max(0,+v||0);
-  if(d.mc&&typeof d.mc==='object'){S.mc={};['cr','ep','le'].forEach(g=>{if(Array.isArray(d.mc[g]))S.mc[g]=[0,1,2,3,4,5].map(i=>[+(d.mc[g][i]||[])[0]||0,+(d.mc[g][i]||[])[1]||0])})}
-  fix();
-  save();all();msg(`Importado: ${S.chars.length} invocadores e inventario.`)}
- catch(e){msg('Ese texto no es un export válido del planificador.',true)}
+ let d;try{d=JSON.parse(txt)}catch(e){}
+ if(!d||!Array.isArray(d.chars)||typeof d.inv!=='object'){msg('Ese texto no es un export válido del planificador.',true);return}
+ const prev=JSON.stringify(S);
+ S={pollos:d.pollos!==false,conv:!!d.conv,inv:{},mc:null,chars:d.chars.map(c=>({...c,id:uid()}))};
+ for(const[k,v]of Object.entries(d.inv||{}))if(MI[k]||POT.some(p=>p[0]===k))S.inv[k]=Math.max(0,+v||0);
+ if(d.mc&&typeof d.mc==='object'){S.mc={};['cr','ep','le'].forEach(g=>{if(Array.isArray(d.mc[g]))S.mc[g]=[0,1,2,3,4,5].map(i=>[+(d.mc[g][i]||[])[0]||0,+(d.mc[g][i]||[])[1]||0])})}
+ fix();save();all();msg(`Importado: ${S.chars.length} invocadores e inventario.`);
+ toast('Datos importados',()=>{S=JSON.parse(prev);fix();save();all();msg('Importación deshecha.')});
 }
 $('imp').onclick=()=>importText($('ta').value);
 $('fileBtn').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)importText(await f.text());e.target.value=''};
-let armed=false;
-$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Pulsa otra vez para vaciar';setTimeout(()=>{armed=false;e.target.textContent='Vaciar todo'},4000);return}
- S={plan:'Todos',inv:{},chars:[],mc:S.mc};armed=false;e.target.textContent='Vaciar todo';save();all();msg('Todo vacío. Si querías guardarlo, importa tu último export.')};
+$('reset').onclick=()=>{const prev=JSON.stringify(S);S={inv:{},chars:[],mc:S.mc,pollos:S.pollos,conv:S.conv};fix();save();all();toast('Todo vacío',()=>{S=JSON.parse(prev);fix();save();all()})};
 
-/* ---------- referencia ---------- */
-const refT=(t,h,rows)=>`<div class="card scroll"><h3 style="font-size:16px;margin-bottom:6px">${t}</h3><table class="num"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${typeof x==='number'?fmt(x):x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/* ---------- tablas de referencia ---------- */
+const refT=(t,h,rows)=>`<div class="panel scroll"><h3>${t}</h3><table class="num"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${typeof x==='number'?fmt(x):x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 $('ref').innerHTML=
  refT('Oro de ascensión (ecos = estrella actual)',['Paso','Ecos','Común','P. común','Raro','Épico','Legend.'],[1,2,3,4,5].map(s=>[`${s}★→${s+1}★`,s,...['com','unc','rar','epi','leg'].map(r=>GOLD[r][s]||'—')]))+
- [['Despertar · Común a Raro',CR],['Despertar · Épico',EP],['Despertar · Legendario',LE]].map(([t,T])=>refT(t,['Nivel','Runas','Elemento','Astral','Blasones','Spark'],T.map((r,i)=>[i+1+'★',...r.map(v=>v||'—')]))).join('');
+ [['Despertar · Común a Raro',CR],['Despertar · Épico',EP],['Despertar · Legendario',LE]].map(([t,T])=>refT(t,['Estrella','Runas','Elemento','Astral','Blasones','Spark'],T.map((r,i)=>[i+1+'★',...r.map(v=>v||'—')]))).join('');
 
-function renderMc(){
- $('mcT').innerHTML=['cr','ep','le'].map(g=>`<div class="scroll"><table class="num"><thead><tr><th>${GRN[g]}</th><th>Astral</th><th>Elemento</th></tr></thead><tbody>${S.mc[g].map((m,i)=>`<tr><td>${i+1}★ <span class="tiny">${TE[Math.floor(i/2)]}</span></td>${[0,1].map(j=>`<td><input type="number" min="0" data-mc="${g},${i},${j}" value="${+m[j]||''}" placeholder="?" style="width:80px;min-height:36px;text-align:right" aria-label="${GRN[g]} ${i+1} estrella ${j?'elemento':'astral'}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
-}
-$('mcT').addEventListener('input',e=>{const d=e.target.dataset.mc;if(!d)return;const[g,i,j]=d.split(',');S.mc[g][+i][+j]=Math.max(0,+e.target.value||0);S.chars.forEach(charSummary);renderRes();touched()});
-$('mcReset').onclick=()=>{S.mc=null;fix();renderMc();S.chars.forEach(charSummary);renderRes();touched()};
-const _all=all;all=()=>{_all();renderMc()};
 all();
 
-/* ---------- descarga ---------- */
-{const b=$('dl');b.hidden=false;b.onclick=()=>{try{const u=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='invokers-plan-'+new Date().toLocaleDateString('sv-SE')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);msg('Archivo descargado.')}catch(e){msg('No se pudo descargar. Usa «Copiar datos».',true)}}}
+/* ---------- copia en la nube (solo dentro de Claude) ---------- */
+(async()=>{
+ let c=null;for(let i=0;i<15&&!(c=cl());i++)await new Promise(r=>setTimeout(r,200));
+ if(!c)return;
+ try{
+  const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  const ref=d.doc('data/users/'+id+'/state/plan');
+  const snap=await ref.get();
+  if(snap.exists){const x=JSON.parse(snap.data().json||'null');if(x&&Array.isArray(x.chars)){S=x;fix();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}all()}}
+  docRef=ref;if(!snap.exists&&!(snap.metadata&&snap.metadata.fromCache)&&!S.sample)save();
+ }catch(e){}
+})();
 }
 </script>
 </body>
